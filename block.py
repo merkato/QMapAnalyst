@@ -23,6 +23,7 @@ from . import rectify as rc
 
 BLOCK_MODELS = {"helmert": 4, "affine": 6, "bilinear": 8}
 TIE_WEIGHT = 1.0
+RIGID_WEIGHT = 1e6                             # warunek x·y = 0 arkusza usztywnionego
 SEAM_SLIDER_DEFAULT = 75
 
 
@@ -106,6 +107,7 @@ class BlockResult:
     gaps: list = field(default_factory=list)                # SeamGap
     outlier_sheets: list = field(default_factory=list)
     sheet_offset: list = field(default_factory=list)       # przesunięcie arkusza względem sąsiadów [m]
+    rigid: list = field(default_factory=list)               # arkusze usztywnione do afinicznych (ramka się wywijała)
 
     def transform(self, i, pts):
         B = _basis(self.model, self.sheets[i], pts)
@@ -271,7 +273,7 @@ def _pair_rows(model, sheets, offs, P, ia, pa, ib, pb):
     return rows
 
 
-def _design(model, sheets, ties, nodes, seam_weight, tie_weight):
+def _design(model, sheets, ties, nodes, seam_weight, tie_weight, rigid=()):
     k = BLOCK_MODELS[model]
     offs = [i * k for i in range(len(sheets))]
     P = k * len(sheets)
@@ -298,11 +300,57 @@ def _design(model, sheets, ties, nodes, seam_weight, tie_weight):
             b.append(np.zeros(2))
             p.append(np.full(2, seam_weight))
             tag += [("seam", 0, 0)] * 2
+    if model == "bilinear":
+        for i in rigid:                        # człon x·y = 0 – arkusz afiniczny
+            rows = np.zeros((2, P))
+            rows[0, offs[i] + 3] = rows[1, offs[i] + 7] = 1.0
+            A.append(rows)
+            b.append(np.zeros(2))
+            p.append(np.full(2, RIGID_WEIGHT))
+            tag += [("rigid", i, 0)] * 2
     return np.vstack(A), np.concatenate(b), np.concatenate(p), tag, offs, corners
 
 
+def quad_folded(quad, frame):
+    """Czworokąt ramki w terenie wklęsły, zawęźlony albo odwrócony względem ramki na skanie – odwzorowanie
+    biliniowe przestaje być różnowartościowe (linia cięcia przecina samą siebie)."""
+    def cross(q):
+        q = np.asarray(q, float)
+        e = np.roll(q, -1, axis=0) - q
+        return e[:, 0] * np.roll(e[:, 1], -1) - e[:, 1] * np.roll(e[:, 0], -1)
+    c, f = cross(quad), cross(frame)
+    sign = np.sign(f[0])
+    return not (np.all(np.isfinite(c)) and np.all(np.sign(c) == sign) and np.all(np.sign(f) == sign))
+
+
+def folded_sheets(res, quads=None):
+    """Indeksy arkuszy, których ramka po transformacji się wywija (quads – np. czworokąty węzłów)."""
+    return [i for i, s in enumerate(res.sheets)
+            if quad_folded(quads[i] if quads is not None else res.transform(i, s.frame), s.frame)]
+
+
+def _solve(model, sheets, ties, nodes, seam_weight, tie_weight, rigid=()):
+    """Układ i rozwiązanie. W modelu biliniowym arkusz, którego ramka się wywija (za mało punktów, np. wszystkie
+    przy jednej krawędzi), dostaje warunek x·y = 0 (staje się afiniczny) i układ jest liczony ponownie."""
+    rigid = list(rigid)
+    k = BLOCK_MODELS[model]
+    while True:
+        A, b, p, tag, offs, corners = _design(model, sheets, ties, nodes, seam_weight, tie_weight, rigid)
+        N = A.T @ (A * p[:, None])
+        _check_determined(N)
+        x = np.linalg.solve(N, A.T @ (b * p))
+        if model != "bilinear":
+            break
+        probe = BlockResult(model, seam_weight, sheets, [x[o:o + k] for o in offs])
+        new = [i for i in folded_sheets(probe) if i not in rigid]
+        if not new:
+            break
+        rigid += new
+    return A, b, p, tag, offs, corners, N, x, sorted(rigid)
+
+
 def adjust(sheets, model="bilinear", seam_weight=None, ties=None, nodes=None, tie_weight=TIE_WEIGHT, unit_m=1.0,
-           check_sheets=True):
+           check_sheets=True, rigid=()):
     """Wyrównanie blokowe. seam_weight=None – z domyślnej pozycji suwaka; ties/nodes=None – z uid i siatki.
     check_sheets – test arkusza odstającego (każdy arkusz przewidziany z pozostałych)."""
     if model not in BLOCK_MODELS:
@@ -310,13 +358,11 @@ def adjust(sheets, model="bilinear", seam_weight=None, ties=None, nodes=None, ti
     seam_weight = slider_to_weight(SEAM_SLIDER_DEFAULT) if seam_weight is None else float(seam_weight)
     ties = ties_from_uids(sheets) if ties is None else ties
     nodes = corner_nodes(sheets) if nodes is None else nodes
-    A, b, p, tag, offs, corners = _design(model, sheets, ties, nodes, seam_weight, tie_weight)
-    N = A.T @ (A * p[:, None])
-    _check_determined(N)
+    A, b, p, tag, offs, corners, N, _x, rigid = _solve(model, sheets, ties, nodes, seam_weight, tie_weight, rigid)
     Qxx = np.linalg.inv(N)
     x = Qxx @ (A.T @ (b * p))
     k = BLOCK_MODELS[model]
-    res = BlockResult(model, seam_weight, sheets, [x[o:o + k] for o in offs])
+    res = BlockResult(model, seam_weight, sheets, [x[o:o + k] for o in offs], rigid=rigid)
     _statistics(res, A, b, p, tag, Qxx, x, unit_m)
     res.ties = ties
     _gaps(res, corners, ties)
@@ -454,12 +500,9 @@ def _gaps(res, corners, ties):
 
 def _fit_light(sheets, model, seam_weight, ties, nodes, tie_weight=TIE_WEIGHT, unit_m=1.0):
     """Parametry, RMSE punktów i szczeliny – bez kowariancji (krzywa RMSE ↔ szczelina)."""
-    A, b, p, tag, offs, corners = _design(model, sheets, ties, nodes, seam_weight, tie_weight)
-    N = A.T @ (A * p[:, None])
-    _check_determined(N)
-    x = np.linalg.solve(N, A.T @ (b * p))
+    A, b, p, tag, offs, corners, _N, x, rigid = _solve(model, sheets, ties, nodes, seam_weight, tie_weight)
     k = BLOCK_MODELS[model]
-    res = BlockResult(model, seam_weight, sheets, [x[o:o + k] for o in offs])
+    res = BlockResult(model, seam_weight, sheets, [x[o:o + k] for o in offs], rigid=rigid)
     v = A @ x - b
     rows = [r for r, (kind, _i, _j) in enumerate(tag) if kind == "gcp"]
     res.rmse = float(np.sqrt((v[rows] ** 2).sum() / max(len(rows) // 2, 1))) * unit_m if rows else float("nan")

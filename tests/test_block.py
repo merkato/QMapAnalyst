@@ -85,6 +85,23 @@ def test_recovers_transformation_and_closes_seams():
         assert np.hypot(*(p - world(1, 1, 500.0, -400.0))) < 15
 
 
+def test_folding_sheet_made_affine():
+    """Punkty tylko przy górnej krawędzi: model biliniowy wywija dół ramki (linia cięcia przecina samą siebie,
+    gdalwarp: „Cutline polygon is invalid … nan”) – arkusz liczony afinicznie, pozostałe biliniowo."""
+    sheets = make_sheets()
+    src = np.array([(100.0, -40.0), (900.0, -40.0), (500.0, -40.0), (100.0, -150.0), (900.0, -150.0)])
+    dst = np.array([world(0, 0, *p) for p in src[:4]] + [world(0, 0, 900.0, 0.0)])     # błędny punkt
+    sheets[0] = bk.BlockSheet(0, "00", sheets[0].frame, src, dst, [""] * 5, [""] * 5)
+    free = bk.BlockResult("bilinear", 0, sheets, [np.linalg.lstsq(bk._basis("bilinear", s, s.src).reshape(-1, 8),
+                                                                   s.dst.reshape(-1), rcond=None)[0] for s in sheets])
+    assert bk.folded_sheets(free) == [0]                   # bez usztywnienia ramka się wywija
+    res = bk.adjust(sheets, "bilinear", seam_weight=0, ties=[], check_sheets=False)
+    assert res.rigid == [0] and not bk.folded_sheets(res)
+    assert abs(res.params[0][3]) < 1e-3 and abs(res.params[0][7]) < 1e-3
+    assert np.any(np.abs([res.params[k][3] for k in (1, 2, 3)]) > 1e-6)   # pozostałe nadal biliniowe
+    assert bk.adjust(make_sheets(), "bilinear", seam_weight=100).rigid == []
+
+
 def test_sheet_without_gcp_from_neighbours():
     sheets = _with_grid(make_sheets(no_gcp=(1, 1)))
     res = bk.adjust(sheets, "affine", seam_weight=100)

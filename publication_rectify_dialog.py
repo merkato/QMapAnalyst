@@ -21,6 +21,7 @@ from . import block as bk
 from . import library as lb
 from . import publication_rectify as pr
 from . import rectify as rc
+from .block_panel import rigid_text
 from .rectify_dialog import _m, format_labels, method_labels, nice_resolution
 from .tasks import run_task
 
@@ -213,6 +214,8 @@ class PublicationRectifyDialog(QDialog):
             lines.append(tr("walidacja krzyżowa {v} m").format(v=_m(c.loo_rmse * f)))
         ov = self.plan.overlaps()
         lines.append(tr("Zakładki arkuszy: {n} par.").format(n=len(ov)) if ov else tr("Arkusze stykają się bez zakładek."))
+        if self.plan.block is not None and self.plan.block.rigid:
+            lines.append(rigid_text([self.sheets[i].label for i in self.plan.block.rigid]))
         missing = [s.label for s in self.sheets if not (s.analysis and s.analysis.scan_path and os.path.exists(s.analysis.scan_path))]
         if missing:
             lines.append("<b>" + tr("Brak pliku skanu: {s} – arkusze zostaną pominięte.").format(s=", ".join(missing)) + "</b>")

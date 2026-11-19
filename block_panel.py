@@ -28,6 +28,11 @@ def tr(text):
     return QCoreApplication.translate("QMapAnalystLibrary", text)
 
 
+def rigid_text(labels):
+    return tr("Arkusze liczone afinicznie – za mało punktów, ramka w modelu biliniowym wywijała się: {s}.").format(
+        s=", ".join(labels))
+
+
 def model_labels():
     return {"bilinear": tr("Biliniowa w ramce (8 parametrów)"), "affine": tr("Afiniczna (6 parametrów)"),
             "helmert": tr("Helmert (4 parametry)")}
@@ -221,6 +226,8 @@ class BlockPanel(QWidget):
         if r.outlier_sheets:
             lines.append(tr("Arkusz odstający: {s} – jego punkty są systematycznie przesunięte względem sąsiadów.").format(
                 s=", ".join(self.sheets[i].label for i in r.outlier_sheets)))
+        if r.rigid:
+            lines.append(rigid_text([self.sheets[i].label for i in r.rigid]))
         if self.skipped:
             lines.append(tr("Pominięte arkusze bez ramki mapy: {s}.").format(
                 s=", ".join(a.sheet or f"#{a.analysis_id}" for a in self.skipped)))
