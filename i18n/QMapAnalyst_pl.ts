@@ -3649,8 +3649,8 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Helmert (4 parametry)</translation>
     </message>
     <message>
-        <source>Arkusze liczone afinicznie – za mało punktów, ramka w modelu biliniowym wywijała się: {s}.</source>
-        <translation>Arkusze liczone afinicznie – za mało punktów, ramka w modelu biliniowym wywijała się: {s}.</translation>
+        <source>Arkusze liczone afinicznie – za mało lub źle rozmieszczone punkty, ramka w modelu biliniowym wywijała się albo była rozciągnięta: {s}.</source>
+        <translation>Arkusze liczone afinicznie – za mało lub źle rozmieszczone punkty, ramka w modelu biliniowym wywijała się albo była rozciągnięta: {s}.</translation>
     </message>
     <message>
         <source>Waga warunków zgodności wspólnych narożników ramek względem punktów dopasowania: w lewo – arkusze wpasowane osobno, w prawo – styki domknięte</source>

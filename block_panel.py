@@ -29,7 +29,8 @@ def tr(text):
 
 
 def rigid_text(labels):
-    return tr("Arkusze liczone afinicznie – za mało punktów, ramka w modelu biliniowym wywijała się: {s}.").format(
+    return tr("Arkusze liczone afinicznie – za mało lub źle rozmieszczone punkty, ramka w modelu biliniowym "
+              "wywijała się albo była rozciągnięta: {s}.").format(
         s=", ".join(labels))
 
 

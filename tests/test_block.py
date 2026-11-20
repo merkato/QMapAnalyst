@@ -102,6 +102,31 @@ def test_folding_sheet_made_affine():
     assert bk.adjust(make_sheets(), "bilinear", seam_weight=100).rigid == []
 
 
+def test_stretched_sheet_made_affine():
+    """Wszystkie punkty w jednym rogu (Schmettau, arkusz 211): ramka się nie wywija, ale człon x·y – nieistotny –
+    rozciąga resztę arkusza w klin. Arkusz rzeczywiście skręcony (punkty na całym arkuszu) zostaje biliniowy."""
+    rng = np.random.default_rng(7)
+    sheets = make_sheets()
+    src = np.column_stack([rng.uniform(50, 200, 8), rng.uniform(-H + 50, -H + 200, 8)])
+    dst = np.array([world(0, 0, *p) for p in src]) + rng.normal(0, 30.0, (8, 2))
+    sheets[0] = bk.BlockSheet(0, "00", sheets[0].frame, src, dst, [""] * 8, [""] * 8)
+    s0 = sheets[0]
+    x = np.linalg.lstsq(bk._basis("bilinear", s0, s0.src).reshape(-1, 8), s0.dst.reshape(-1), rcond=None)[0]
+    free = bk.BlockResult("bilinear", 0, sheets[:1], [x])
+    assert not bk.folded_sheets(free) and bk.quad_skew(free.transform(0, s0.frame)) > bk.STRETCH_SKEW
+    res = bk.adjust(sheets, "bilinear", seam_weight=0, ties=[], check_sheets=False)
+    assert res.rigid == [0], res.rigid
+    assert bk.quad_skew(res.transform(0, s0.frame)) < 0.01
+    # arkusz skręcony naprawdę: x·y istotny – bez usztywnienia
+    twisted = make_sheets(noise=1.0)
+    s = twisted[3]
+    t = (s.src - s.c) / s.s
+    dst = s.dst + np.column_stack([1500.0 * t[:, 0] * t[:, 1], 0 * t[:, 0]])
+    twisted[3] = bk.BlockSheet(3, "11", s.frame, s.src, dst, [""] * len(dst), [""] * len(dst))
+    res = bk.adjust(twisted, "bilinear", seam_weight=0, ties=[], check_sheets=False)
+    assert bk.quad_skew(res.transform(3, s.frame)) > bk.STRETCH_SKEW and res.rigid == [], res.rigid
+
+
 def test_sheet_without_gcp_from_neighbours():
     sheets = _with_grid(make_sheets(no_gcp=(1, 1)))
     res = bk.adjust(sheets, "affine", seam_weight=100)

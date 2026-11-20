@@ -968,7 +968,7 @@ EN = {
     'Szczeliny na stykach (narożniki ramek): średnio {a} m, maks. {b} m.': 'Seam gaps (frame corners): mean {a} m, max. {b} m.',
     'Punkty wiążące (ten sam obiekt na dwóch arkuszach): {n}, odstające {k}.': 'Tie points (the same object on two sheets): {n}, outliers {k}.',
     'Arkusz odstający: {s} – jego punkty są systematycznie przesunięte względem sąsiadów.': 'Outlier sheet: {s} – its points are systematically shifted relative to the neighbours.',
-    'Arkusze liczone afinicznie – za mało punktów, ramka w modelu biliniowym wywijała się: {s}.': 'Sheets computed as affine – too few points, the frame folded over in the bilinear model: {s}.',
+    'Arkusze liczone afinicznie – za mało lub źle rozmieszczone punkty, ramka w modelu biliniowym wywijała się albo była rozciągnięta: {s}.': 'Sheets computed as affine – too few or poorly distributed points, the frame folded over or was stretched in the bilinear model: {s}.',
     'Pominięte arkusze bez ramki mapy: {s}.': 'Skipped sheets without a map frame: {s}.',
     'Nie można wyrównać: {e}': 'Cannot adjust: {e}',
     'Zszycie arkuszy: dopasowanie a szczeliny': 'Stitching sheets: fit versus gaps',

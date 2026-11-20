@@ -24,6 +24,8 @@ from . import rectify as rc
 BLOCK_MODELS = {"helmert": 4, "affine": 6, "bilinear": 8}
 TIE_WEIGHT = 1.0
 RIGID_WEIGHT = 1e6                             # warunek x·y = 0 arkusza usztywnionego
+STRETCH_SKEW = 0.15                            # odchylenie ramki od równoległoboku, powyżej którego sprawdzamy x·y
+TWIST_T = 2.58                                 # istotność członu x·y (99 %)
 SEAM_SLIDER_DEFAULT = 75
 
 
@@ -329,9 +331,40 @@ def folded_sheets(res, quads=None):
             if quad_folded(quads[i] if quads is not None else res.transform(i, s.frame), s.frame)]
 
 
+def quad_skew(quad):
+    """Odchylenie czworokąta od równoległoboku: |q0 − q1 + q2 − q3| / średnia przekątna (człon x·y modelu
+    biliniowego widoczny w narożnikach; 0 – transformacja afiniczna)."""
+    q = np.asarray(quad, float)
+    diag = 0.5 * (np.hypot(*(q[2] - q[0])) + np.hypot(*(q[3] - q[1])))
+    return float(np.hypot(*(q[0] - q[1] + q[2] - q[3])) / diag) if diag > 0 else float("inf")
+
+
+def _stretched_sheets(probe, A, b, p, N, x, offs, rigid):
+    """Arkusze rozciągnięte ekstrapolacją: ramka mocno odchylona od równoległoboku (> STRETCH_SKEW), a człon x·y
+    nieistotny statystycznie (|t| < TWIST_T dla obu współrzędnych) – np. wszystkie punkty w jednym rogu arkusza."""
+    cand = [i for i, s in enumerate(probe.sheets)
+            if i not in rigid and quad_skew(probe.transform(i, s.frame)) > STRETCH_SKEW]
+    if not cand:
+        return []
+    v = A @ x - b
+    red = int((p > 0).sum()) - len(x)
+    if red <= 0:
+        return []
+    s0 = math.sqrt(float((p * v * v).sum()) / red)
+    Q = np.linalg.inv(N)
+    out = []
+    for i in cand:
+        o = offs[i]
+        t = [abs(x[o + j]) / (s0 * math.sqrt(Q[o + j, o + j])) if Q[o + j, o + j] > 0 else 0.0 for j in (3, 7)]
+        if max(t) < TWIST_T:
+            out.append(i)
+    return out
+
+
 def _solve(model, sheets, ties, nodes, seam_weight, tie_weight, rigid=()):
-    """Układ i rozwiązanie. W modelu biliniowym arkusz, którego ramka się wywija (za mało punktów, np. wszystkie
-    przy jednej krawędzi), dostaje warunek x·y = 0 (staje się afiniczny) i układ jest liczony ponownie."""
+    """Układ i rozwiązanie. W modelu biliniowym arkusz, którego ramka się wywija albo jest rozciągnięta
+    ekstrapolacją (za mało punktów, np. wszystkie przy jednej krawędzi czy w jednym rogu), dostaje warunek
+    x·y = 0 (staje się afiniczny) i układ jest liczony ponownie."""
     rigid = list(rigid)
     k = BLOCK_MODELS[model]
     while True:
@@ -343,6 +376,8 @@ def _solve(model, sheets, ties, nodes, seam_weight, tie_weight, rigid=()):
             break
         probe = BlockResult(model, seam_weight, sheets, [x[o:o + k] for o in offs])
         new = [i for i in folded_sheets(probe) if i not in rigid]
+        if not new:
+            new = _stretched_sheets(probe, A, b, p, N, x, offs, rigid)
         if not new:
             break
         rigid += new
