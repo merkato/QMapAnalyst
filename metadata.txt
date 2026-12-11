@@ -3,19 +3,31 @@ name=QMapAnalyst
 qgisMinimumVersion=3.34
 qgisMaximumVersion=4.99
 description=Cartometric analysis of historical maps: Helmert, affine and polynomial transformations with full statistics, outlier detection, distortion grids and isolines, estimation of the map projection, a reference point library and comparison of map series.
-version=0.3.2
+version=0.3.3
 author=Tomasz Nycz
 email=tomasz@nycz.beskidy.pl
-about=Modern QGIS plugin inspired by MapAnalyst, built with Python, NumPy and SciPy (Qt5 and Qt6). Computes Helmert, affine and 2nd-order polynomial transformations between a historical map scan and a reference map with standard errors, cross-validation, Baarda outlier test, model comparison (AICc), spatial autocorrelation of residuals and Tissot-based local distortion analysis. Estimates the most likely map projection (Bonne, Cassini-Soldner, equidistant conic, Sanson-Flamsteed, trapezoidal, Mercator and more) and draws its graticule on the scan. Keeps a reference point library (GeoPackage) with regional point sets and per-map point quality, and compares maps: coverage matrix, time series of maps from different years (accuracy, position errors, residual similarity as a trace of copying, error vectors and trajectories) and multi-sheet publications, with PDF/HTML reports and charts. Rectifies maps with methods missing from the Georeferencer (global model plus a smoothed TPS correction field chosen by cross-validation, triangles, MLS), stitches multi-sheet publications into seamless mosaics (block adjustment with tie points and shared frame corners) and rectifies whole time series.
+about=Modern QGIS plugin inspired by MapAnalyst, built with Python, NumPy and SciPy (Qt5 and Qt6). Computes Helmert, affine and 2nd-order polynomial transformations between a historical map scan and a reference map with standard errors, cross-validation, Baarda outlier test, model comparison (AICc), spatial autocorrelation of residuals and Tissot-based local distortion analysis. Estimates the most likely map projection (Bonne, Cassini-Soldner, equidistant conic, Sanson-Flamsteed, trapezoidal, Mercator and more) and draws its graticule on the scan. Keeps a reference point library (GeoPackage) with regional point sets and per-map point quality, and compares maps: coverage matrix, time series of maps from different years (accuracy, position errors, residual similarity as a trace of copying, error vectors and trajectories) and multi-sheet publications, with PDF/HTML reports and charts. Estimates one projection for a whole multi-sheet series with bootstrap and profile-likelihood confidence intervals, tests historical projection centres (observatories), recognises the projection class from a graticule traced on the map, reconstructs the compilation of a map from regions of uniform scale and rotation, and computes residual variograms and a positional uncertainty raster of a mosaic. Rectifies maps with methods missing from the Georeferencer (global model plus a smoothed TPS correction field chosen by cross-validation, triangles, MLS), stitches multi-sheet publications into seamless mosaics (block adjustment with tie points and shared frame corners) and rectifies whole time series.
 repository=https://github.com/merkato/QMapAnalyst
 tracker=https://github.com/merkato/QMapAnalyst/issues
 homepage=https://github.com/merkato/QMapAnalyst
-tags=history,historical maps,mapanalyst,transformation,helmert,affine,rbf,tps,cartometry,georeferencing,rectification,mosaic,map projection,accuracy,hgis,time series,gazetteer
+tags=history,historical maps,mapanalyst,transformation,helmert,affine,rbf,tps,cartometry,georeferencing,rectification,mosaic,map projection,graticule,compilation,variogram,uncertainty,accuracy,hgis,time series,gazetteer
 category=Raster
 hasProcessingProvider=no
 experimental=False
 deprecated=False
-changelog=0.3.2 "Karolina"
+changelog=0.3.3 "Gontowa"
+    - New: projection of a whole multi-sheet series (Block adjustment → Series projection…) – one graticule for all sheets, a transformation per sheet, shared frame corners and tie points; ranking with a bootstrap over sheets, hypothesis test, CSV export
+    - New: uncertainty of projection parameters – bootstrap column, 95 % profile-likelihood and bootstrap confidence intervals (* – at the bound of the domain), multistart fitting with alternative near-optimal solutions
+    - New: historical projection centres – projections centred on 17 observatories and initial points (Paris, Greenwich, Ferro, Vienna, Pulkovo, Warsaw, Krakow, Königsberg, Vilnius, Lviv, Budapest, Rauenberg, Sucha Góra…), one row per centre, verdict supported / ambiguous / none
+    - New: graticule shape analysis (related to #6) – meridians and parallels traced on the scan, chi-square tests of lines and arcs, projection class and standard parallels, "Use as hypothesis"; lines kept in <scan>.qma_graticule.json
+    - New: compilation reconstruction – regions of uniform scale and rotation (BIC) on a single map (analysis report, "Regions" layer) and on a whole publication (sheets fitted into their grid cells, "Compilation regions" layer)
+    - New: residual variogram (nugget, sill, range, random vs systematic error) for a map and for a block adjustment
+    - New: positional uncertainty raster of a rectified publication (<name>_sigma.tif): sheet transformation covariance, nugget and kriging variance of the correction field
+    - Publications: per-sheet "No stitching" flag, only nearby frame corners stitched, sheets with folded or stretched frames computed affinely, instant window, block adjustment ~50× faster, sortable tables, layers refreshed in place
+    - GCP panel: "Reset" button – an empty panel for the next sheet
+    - Library schema 5: "No stitching" flag (automatic migration with a backup copy)
+    - Documentation: tutorials (single sheet, series), guide to interpreting every result
+    0.3.2 "Karolina"
     - New: rectification of a map (Analysis tab) – global model plus a local correction field: smoothed TPS with automatic smoothing (cross-validation) or a slider, interpolating TPS, triangles, MLS; fold check, clipping to the map frame, COG/GeoTIFF with alpha, correction vectors layer, settings file
     - New: block adjustment of multi-sheet publications (#8) – Helmert / affine / bilinear sheet model, tie points, shared frame corners with an "independent ↔ stitched" slider, sigma0 per sheet, Baarda test, seam gaps, outlier sheet, RMSE ↔ gap curve
     - New: rectification of a multi-sheet publication – seamless mosaic (shared grid nodes), local correction field, sheet priority and a clip ↔ blend slider for overlaps, VRT mosaic and optional blended COG
