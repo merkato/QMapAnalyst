@@ -4,6 +4,25 @@
 
 ![QMapAnalyst panel: reference grid, scale isolines and displacement vectors on an Austrian cadastral sheet (1:2880)](docs/results_en.png)
 
+## 🆕 In development: projection and compilation analytics
+
+New ways to find out **how a map was made**: its projection, its sources, the structure of its errors.
+
+* **Projection of a whole series** (*Block adjustment* tab → *Series projection…*) – one graticule for all sheets of a publication. Every sheet keeps its own transformation (scan, paper shrinkage), and neighbouring sheets are tied by shared frame corners and tie points. The extent of the whole series decides the shape of the graticule, so the result is far more reliable than for a single sheet. Ranking with a bootstrap over sheets, hypothesis test, CSV export.
+* **Uncertainty of projection parameters** – a **bootstrap** column (share of resamples won), 95 % **profile-likelihood** and bootstrap confidence intervals (\* – the interval reaches the parameter's bound), **multistart** fitting with alternative near-optimal solutions reported.
+* **Historical centre hypotheses** – *Test historical centres (observatories)* tests projections centred on 17 observatories and initial points (Paris, Greenwich, Ferro, Vienna – St. Stephen's, Pulkovo, Warsaw, Krakow, Königsberg, Vilnius, Lviv, Budapest – Gellért Hill, Rauenberg, Sucha Góra…), one row per centre.
+* **Graticule shape analysis** – trace a few meridians and parallels drawn on the map. A χ² test of straight lines versus circular arcs, a common vertex and common arc centres gives the projection class (cylindrical, trapezoidal, pseudocylindrical, conic, Bonne, polyconic) and the standard parallels. This evidence is independent of the GCPs. *Use as hypothesis* passes the result to the hypothesis test.
+* **Compilation reconstruction** – points are split into neighbouring regions of uniform scale and rotation (BIC). The verdict separates paper deformation from a map compiled from different sources. Works on a single map (*Analysis* report, *Regions* layer on the scan) and on a whole publication (sheets fitted into their grid cells first; *Compilation regions* layer on the main map).
+* **Residual variogram** – nugget, sill, range: whether the error is random or spatially systematic, for a map and for a block adjustment.
+* **Positional uncertainty raster** (*Rectify the publication…* → *Save positional uncertainty map (σ, GeoTIFF)*) – `<name>_sigma.tif` with the mean position error of every place of the mosaic. It combines the sheet transformation from the block adjustment, the random drawing error and the kriging uncertainty of the correction field. A research tool, e.g. for weighting conclusions drawn from cadastral sheets.
+* Per-sheet **“No stitching”** flag for sheets outside the sheet cut, sheets with folded or stretched frames computed affinely, *Reset* in the GCP panel, an instant publication window and a ~50× faster block adjustment.
+
+| Series projection | Graticule shape | Compilation regions of a publication |
+|---|---|---|
+| ![Series projection window: ranking with bootstrap](docs/series_projection_en.png) | ![Graticule traced on a Zannoni sheet, cylindrical class](docs/graticule_shape_en.png) | ![Compilation regions of the Brodowski map on the modern map](docs/regions_main_en.png) |
+
+**What the numbers mean** – every parameter of the reports and windows, with typical values and thresholds: [How to read the results](docs/interpretacja_wynikow.md) (in Polish).
+
 ## 🆕 What's new in 0.3.2 „Karolina”
 
 Rectification – rasters that match the modern map, with methods the QGIS Georeferencer does not offer:
@@ -95,7 +114,7 @@ Version 0.3 turns QMapAnalyst from a single-map tool into a workbench for **seri
 1. **Historical map:** load an ungeoreferenced scan into the plugin's own map view.
 2. **GCP tab:** capture point pairs by clicking on the scan and then on the QGIS main map, or load them from `.points` or CSV. The table shows the error, LOO error and standardized residual of each point.
 3. **Analysis tab:** pick a transformation and the scan DPI, then read the report: accuracy, parameters with errors, map scale, outliers, model comparison, local distortion and autocorrelation.
-4. **Projection tab:** estimate the map projection, inspect the ranking and its parameters, and draw the graticule on the scan.
+4. **Projection tab:** estimate the map projection, inspect the ranking, bootstrap and confidence intervals, test a hypothesis or historical centres, analyse the shape of a graticule traced on the map, and draw the graticule on the scan.
 5. **Layers tab:** generate result layers on the main map and on the scan.
 6. **Export tab:** save a PDF report, TIFF and CSV files.
 7. **Library tab (0.3):** open or create a point library, choose a point set, save the analysis as a sheet of a map, then open the **coverage matrix**, the **time series** or – from *Maps and sheets* – a **multi-sheet publication**.
@@ -106,12 +125,13 @@ Version 0.3 turns QMapAnalyst from a single-map tool into a workbench for **seri
 
 *Screenshots: sheet VI of the Austrian cadastral indication sketch of Milówka (1:2880, National Archives in Kraków); the GCPs are for demonstration only.*
 
-A detailed manual (in Polish) is available in [docs/manual_qmapanalyst.md](docs/manual_qmapanalyst.md).
+A detailed manual (in Polish) is available in [docs/manual_qmapanalyst.md](docs/manual_qmapanalyst.md), and a guide to interpreting every result in [docs/interpretacja_wynikow.md](docs/interpretacja_wynikow.md).
 
 ### Notes on projection estimation
 
 * Projections differ measurably only over larger areas. With points spanning less than about 2°, or with σ₀ differences under 10 %, the plugin warns that the result is only indicative.
 * Gross errors in GCPs bias the projection parameters. The plugin flags suspect points; disable them and run the estimation again.
+* Parameters at the bound of their domain (e.g. φ₂ = 85°) or with an open confidence interval mean a degenerate solution, not a real projection. For a multi-sheet publication use *Series projection…* – the extent of the whole series resolves what a single sheet cannot.
 * The computations use a sphere. Geographic coordinates are derived from the project's reference CRS.
 * The method follows the approach of T. Bayer, *Estimation of an unknown cartographic projection and its parameters from the map* (GeoInformatica, 2014), and B. Jenny's MapAnalyst.
 

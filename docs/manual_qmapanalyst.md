@@ -5,6 +5,10 @@
 > Ilustracje rozdziałów 1–2 i 4–7 przedstawiają arkusz VI szkicu indykacyjnego katastru austriackiego gminy Milówka (skala 1:2880, Archiwum Narodowe w Krakowie); punkty GCP na nich są demonstracyjne – służą pokazaniu interfejsu, a nie są georeferencją arkusza.
 >
 > Ilustracje biblioteki punktów, serii czasowej i wydawnictwa wieloarkuszowego (wersja 0.3) pochodzą z pracy nad zestawem „TKKP” (Kielecczyzna, 36 miejscowości): *Polonia et Silesia* (1585), G. A. Rizzi Zannoni, *Carte de la Pologne*, ark. 14 (1772), *Karte von West-Galizien*, ark. 8 (1801–1808) i *Topograficzna Karta Królestwa Polskiego* 1:126 000, arkusze Kol. IV Sek. VI (Iłża) i Sek. VII (Szydłów) (1822–1843); skany z bibliotek cyfrowych (Library of Congress, Śląska BC, Polona, Jagiellońska BC), podkład – © współtwórcy OpenStreetMap.
+>
+> Ilustracje analityki odwzorowań i kompilacji (odwzorowanie serii, kształt siatki, hipotezy środka, kompilacja, wariogram, mapa niepewności) pokazują arkusz Zannoniego z zestawu „TKKP” i *Mapę Prus i Nowego Śląska* (mapa Brodowskiego, 1796–1802, 32 arkusze). Linie siatki obrysowane na arkuszu Zannoniego są demonstracyjne.
+
+**Co oznaczają liczby w raportach i oknach** – parametr po parametrze, z typowymi wartościami i progami – opisuje osobna strona [Jak czytać wyniki](interpretacja_wynikow.md).
 
 ---
 
@@ -51,6 +55,8 @@ Tabela punktów:
 Dwuklik w numer wiersza centruje oba widoki na punkcie; zaznaczone punkty są wyróżnione na obu mapach.
 
 **Układ odniesienia** punktów jest zapamiętywany przy pierwszym punkcie (lub odczytywany z nagłówka `#CRS` pliku `.points`). Późniejsza zmiana układu projektu nie psuje już współrzędnych – znaczniki są przeliczane automatycznie.
+
+**Resetuj** (pasek przycisków tabeli) zaczyna nowy arkusz, jak *Resetuj* w Georeferencerze: czyści tabelę GCP, ramkę mapy i wyniki analizy oraz usuwa wczytany skan. Gdy są niezapisane punkty, wtyczka najpierw pyta o zapis w bibliotece.
 
 Zapis/odczyt: format Georeferencera QGIS (`.points`) oraz CSV (separator `,` lub `;`). Przy wczytywaniu możesz zastąpić istniejące punkty albo je uzupełnić; niepoprawne wiersze są pomijane z informacją.
 
@@ -160,12 +166,43 @@ Wykres **„Zszycie arkuszy: dopasowanie a szczeliny”** pokazuje RMSE punktów
 
 Na mapie Schmettaua (9 arkuszy, 93 punkty) arkusze wpasowane osobno rozjeżdżają się na stykach średnio o 1,6 km (maks. 6,8 km). Zszyte modelem biliniowym nie mają szczelin przy RMSE 761 m zamiast 568 m. Model afiniczny zszywa się znacznie drożej (RMSE prawie 2 km), bo afiniczna nie przeprowadzi czterech narożników ramki w dowolny czworokąt.
 
+![Wyrównanie blokowe mapy Brodowskiego (31 arkuszy): tabela z kolumną „Bez zszycia”, arkusz odstający 21, wykres zszycia; w podsumowaniu wariogram reszt i kompilacja; pod nim przyciski „Obszary kompilacji” i „Odwzorowanie serii…”](block_compilation.png)
+
+Okno wydawnictwa otwiera się od razu, a wyrównanie liczy się dopiero po przejściu na kartę *Wyrównanie blokowe*. Kolejne elementy karty:
+
+* **Bez zszycia** (ostatnia kolumna, pole wyboru) – arkusz nie dostaje warunków zszycia narożników. Jego położenie wyznaczają tylko własne punkty i punkty wiążące. Zaznacz ją dla arkusza spoza cięcia arkuszowego (inna skala, mapa poglądowa, kartusz), który podsumowanie wskazuje jako *podejrzanie odległe zszyte narożniki*. Flaga zapisuje się w bibliotece.
+* **Arkusze liczone afinicznie** – gdy arkusz ma za mało albo źle rozmieszczone punkty, a ramka w modelu biliniowym wywija się albo rozciąga ekstrapolacją, wtyczka liczy go afinicznie i wymienia w podsumowaniu. To samo dotyczy rektyfikacji wydawnictwa.
+* **Wariogram reszt** – podsumowanie podaje udział samorodka i zasięg dla reszt wszystkich arkuszy oraz ocenę: błąd losowy, systematyczny albo mieszany.
+* **Kompilacja (układ ramek)** – rekonstrukcja kompilacji całego wydawnictwa. Każdy arkusz jest wpasowany w swoje pole siatki, co usuwa skurcz papieru, a potem punkty są dzielone na obszary o jednolitej skali i obrocie. Podsumowanie podaje liczbę obszarów, rozrzut skali i obrotu oraz werdykt. Gdy dwa arkusze mają to samo pole siatki, pojawia się prośba o poprawienie kolumny *Siatka*.
+* **Obszary kompilacji** – warstwa punktów *Wydawnictwo – obszary kompilacji* na mapie głównej, pokolorowana według obszarów, z atrybutami: arkusz, nazwa punktu, obszar, skala i obrót lokalny. Obszar obejmujący kilka arkuszy oznacza wspólny podkład, a granica obszaru w środku arkusza – szew kompilacji.
+
+  ![Obszary kompilacji mapy Brodowskiego na mapie współczesnej: punkty pokolorowane według obszarów](regions_main.png)
+
+* **Odwzorowanie serii…** – estymacja jednego odwzorowania dla wszystkich arkuszy (opis niżej).
+
+**Odwzorowanie serii…** (przycisk na karcie *Wyrównanie blokowe*). Wszystkie arkusze mają jedną siatkę odwzorowania. Każdy arkusz ma własną transformację z tej siatki do skanu (*Model arkusza*: afiniczny – skurcz papieru, albo Helmert), a sąsiednie arkusze wiążą wspólne narożniki ramek (waga zszycia i flagi *Bez zszycia* z karty wyrównania) i punkty wiążące. O kształcie siatki decyduje zasięg całej serii, a nie jednego arkusza, więc wynik jest dużo pewniejszy niż w zakładce *Odwzorowanie* dla pojedynczego arkusza.
+
+![Okno „Odwzorowanie serii” dla mapy Brodowskiego: ranking z kolumną bootstrap, szczegóły najlepszego kandydata, test hipotezy](series_projection.png)
+
+* **Szacuj odwzorowanie serii** – ranking 15 odwzorowań: σ₀ i RMSE w metrach, ΔAICc, waga Akaike i **Bootstrap** (odsetek losowań arkuszy, w których kandydat wygrał). Panel szczegółów podaje parametry z błędami, przedziały ufności (profil wiarygodności i bootstrap) oraz ostrzeżenia, np. o parametrach na granicy dziedziny.
+* **Test hipotezy** – jak w zakładce *Odwzorowanie*, ale dla całej serii.
+* **Sprawdź historyczne środki (obserwatoria)** – tabela hipotez środka odwzorowania (opis w rozdziale 5).
+
+  ![Hipotezy środka odwzorowania dla serii](series_centres.png)
+
+* **Eksport CSV…** – ranking z parametrami i przedziałami.
+
 **Rektyfikacja wydawnictwa…** (przycisk w oknie wydawnictwa) – wszystkie arkusze jako jedna mozaika:
 
 * **Zszycie:** *Węzły siatki* (domyślnie) uśrednia wspólne narożniki do węzłów i rozpina każdy arkusz biliniowo między swoimi czterema węzłami, więc styki nie mają szczelin. *Wyrównanie blokowe* używa transformacji z karty wyrównania (z suwakiem) i służy arkuszom zachodzącym na siebie.
 * **Korekcja:** pole korekcji lokalnej, jak w rektyfikacji jednej mapy, liczone ze wszystkich arkuszy we **współrzędnych terenowych**. Wspólna krawędź dwóch arkuszy przesuwa się w obu tak samo.
 * **Zakładki:** *Priorytet* (przeciągnij arkusze, u góry najważniejszy) i suwak **„przycinanie ↔ blendowanie”**. Na lewym końcu strefa zakładki należy do arkusza o wyższym priorytecie. Przesunięcie w prawo poszerza płynne przejście: kanał alfa arkusza narasta od jego krawędzi tylko tam, gdzie leży pod nim inny arkusz.
 * **Wynik:** arkusze jako COG z kanałem alfa na wspólnej siatce pikseli, mozaika VRT i opcjonalnie mozaika COG z blendowaniem. Siatka, priorytet i **zasięgi arkuszy** (z RMSE przed i po korekcji) zapisują się w bibliotece (warstwa `sheet_footprints`, schemat 4).
+* **Zapisz mapę niepewności położenia (σ, GeoTIFF)** – obok mozaiki powstaje raster `<nazwa>_sigma.tif` ze stylem `.qml`: średni błąd położenia każdego miejsca mozaiki w metrach. Łączy niepewność transformacji arkusza z wyrównania blokowego, losowy błąd rysunku (samorodek wariogramu) i niepewność interpolacji pola korekcji z dala od punktów. Warstwa *„… – niepewność położenia σ [m]”* trafia do projektu jako ukryta, a komunikat podaje medianę i 95. percentyl. To narzędzie badawcze, np. do ważenia wniosków z arkuszy katastru dużego obszaru. Nie służy do publikacji dla szerokiego odbiorcy.
+
+![Rektyfikacja wydawnictwa: opcja „Zapisz mapę niepewności położenia (σ, GeoTIFF)”](pubrect_uncertainty.png)
+
+![Mapa niepewności położenia σ mozaiki mapy Brodowskiego: jasne – mała niepewność, ciemne – duża (narożniki skrajnych arkuszy, obszary bez punktów)](uncertainty_main.png)
 
 Na mapie Schmettaua pole korekcji zmniejsza RMSE z 761 do 192 m (walidacja krzyżowa 645 m). Miasta (Bytom, Karniów, Kietrz) trafiają na swoje miejsca, a styki pozostają bez szczelin.
 
@@ -210,7 +247,15 @@ Raport zawiera:
 * **Punkty odstające** według testu Baardy,
 * **Porównanie modeli** Helmert / afiniczna / wielomianowa (σ₀, RMSE, LOO, ΔAICc),
 * **Zniekształcenia lokalne** z odwzorowania TPS: zakres skali lokalnej, jej zmienność, zakres rotacji, zniekształcenie kątowe 2ω i anizotropia (elipsa Tissota),
-* **Autokorelację przestrzenną reszt** (Moran I, test permutacyjny) – istotna autokorelacja wskazuje na błędy systematyczne (np. łączenie arkuszy, różne źródła pomiarów).
+* **Autokorelację przestrzenną reszt** (Moran I, test permutacyjny) – istotna autokorelacja wskazuje na błędy systematyczne (np. łączenie arkuszy, różne źródła pomiarów),
+* **Wariogram reszt** – samorodek (błąd losowy), próg, zasięg praktyczny i mediana odległości do najbliższego punktu, z oceną: błąd głównie losowy, głównie systematyczny albo mieszany. Wariogram mówi, czy korekcja lokalna w rektyfikacji ma sens i jak duże są „płaty” błędu systematycznego,
+* **Rekonstrukcję kompilacji** – podział punktów na sąsiadujące obszary o jednolitej skali i obrocie (każdy z własną transformacją podobieństwa), z tabelą obszarów i werdyktem: geometria jednorodna, różnice w granicach deformacji papieru albo mapa zestawiona z różnych źródeł. Przycisk *Obszary* w zakładce *Warstwy* pokazuje te obszary na skanie.
+
+| Wariogram reszt | Rekonstrukcja kompilacji |
+|---|---|
+| ![Raport analizy arkusza Zannoniego: Moran I i wariogram reszt](analysis_variogram.png) | ![Rekonstrukcja kompilacji: dwa obszary – punkty pokolorowane na skanie, tabela obszarów w raporcie](analysis_compilation.png) |
+
+Znaczenie wszystkich wartości raportu i progi ocen – [Jak czytać wyniki](interpretacja_wynikow.md#2-raport-analizy-dokładność-dopasowania).
 
 ---
 
@@ -242,8 +287,9 @@ Wtyczka dopasowuje do punktów GCP 15 odwzorowań istotnych dla kartografii XV�
 Dla porównania w rankingu pojawia się też **układ odniesienia projektu** (np. EPSG:2180).
 
 * **Dopasowanie:** *Podobieństwo (Helmert)* – zalecane; *Afiniczne* – gdy papier skurczył się nierównomiernie (zmniejsza jednak zdolność rozróżniania odwzorowań).
-* Tabela: σ₀ [px], ΔAICc, **waga Akaike** (względne prawdopodobieństwo modelu) i skala główna mapy.
-* Panel szczegółów: opis historyczny, parametry z błędami, λ₀ względem południków **Ferro, Paryża, Pułkowa i Warszawy**, ostrzeżenia.
+* Tabela: σ₀ [px], ΔAICc, **waga Akaike** (względne prawdopodobieństwo modelu), skala główna mapy i **Bootstrap** – odsetek losowań punktów ze zwracaniem, w których kandydat wygrał. Bootstrap pokazuje, czy zwycięstwo jest stabilne, czy zależy od pojedynczych punktów.
+* Panel szczegółów: opis historyczny, parametry z błędami, **przedziały ufności 95%** z profilu wiarygodności (gwiazdka – przedział sięga granicy dziedziny parametru) i z bootstrapu, λ₀ względem południków **Ferro, Paryża, Pułkowa i Warszawy**, ostrzeżenia.
+* Dopasowanie startuje z wielu punktów początkowych. Gdy inne lokalne minimum daje prawie równie dobre dopasowanie (ΔAICc < 2), panel wymienia te alternatywne parametry – znak, że parametry są niejednoznaczne.
 * **Siatka geograficzna na mapie dawnej** rysuje południki i równoleżniki wybranego odwzorowania na skanie – najlepszy test wizualny: porównaj ją z siatką narysowaną na mapie.
 
 ### Test hipotezy (znane parametry)
@@ -256,12 +302,32 @@ Przy pojedynczym arkuszu ranking zwykle nie rozstrzyga – pewniejszy jest **tes
 
 Panel szczegółów porównuje hipotezę ze swobodnym dopasowaniem tego samego odwzorowania. **ΔAICc < 2** – hipoteza zgodna z danymi; **≥ 10** – wyraźnie odrzucona. Najmocniejszym testem jest jednak wizualne porównanie siatki hipotezy z podziałką ramki mapy. Siatki kolejnych hipotez i kandydatów są osobnymi nakładkami, więc można je porównywać na skanie.
 
+### Hipotezy środka odwzorowania (obserwatoria)
+
+Przycisk **Sprawdź historyczne środki (obserwatoria)** (w sekcji testu hipotezy) sprawdza, czy mapę skonstruowano od znanego punktu: dla każdego z 17 historycznych obserwatoriów i punktów początkowych (m.in. Paryż, Greenwich, Ferro, Wiedeń – katedra św. Szczepana, Pułkowo, Warszawa, Kraków, Królewiec, Wilno, Lwów – kopiec Unii Lubelskiej, Budapeszt – Gellérthegy, Rauenberg, Sucha Góra) testuje odwzorowania z λ₀ i φ₀ (φ₁) ustalonymi na ten punkt. Tabela w panelu szczegółów ma jeden wiersz na środek – z najlepiej pasującym odwzorowaniem, σ₀, ΔAICc i różnicą względem swobodnego dopasowania. Gdy jeden środek wyraźnie wygrywa, wtyczka wpisuje go do testu hipotezy. Przy pojedynczym arkuszu dane zwykle nie rozróżniają środków – wtedy pewniejsze jest [odwzorowanie serii](#3-zakładka-biblioteka) całego wydawnictwa.
+
+![Zakładka Odwzorowanie: ranking z kolumną Bootstrap, tabela hipotez środka i rozwinięty test hipotezy](projection_centres.png)
+
+### Analiza kształtu siatki narysowanej na mapie
+
+Sekcja zwijana pod testem hipotezy. Jeśli mapa ma narysowaną siatkę geograficzną (albo choć kilka jej linii), jej kształt jest dowodem niezależnym od punktów GCP:
+
+1. Wybierz rodzaj linii (*Południk* / *Równoleżnik*) i opcjonalnie wpisz jej wartość z opisu siatki (np. `20°` albo `52°30′`). Wartość jest potrzebna do wyznaczenia równoleżników standardowych. Bez niej wtyczka rozpozna tylko klasę odwzorowania.
+2. Włącz **Rysuj linię** i klikaj punkty wzdłuż linii siatki na skanie – co najmniej 4 na całej długości, bo przy mniejszej liczbie nie da się sprawdzić krzywizny. Prawy przycisk myszy kończy linię. **Usuń ostatnią** i **Wyczyść** poprawiają obrys.
+3. Obrysuj co najmniej dwie linie, najlepiej po 2–3 południki i równoleżniki rozłożone na całej mapie, i kliknij **Analizuj kształt siatki**.
+
+Raport pokazuje klasę odwzorowania (walcowe, trapezowe, pseudowalcowe, stożkowe, Bonne'a, wielostożkowe lub poprzeczne), kształt każdej grupy linii, dokładność obrysu i parametry wynikające z promieni łuków oraz odstępów linii (stała stożka, równoleżnik styczności, φ₁/φ₂), a także listę zgodnych odwzorowań. **Użyj jako hipotezy** przenosi pierwsze zgodne odwzorowanie z wyznaczonymi parametrami do testu hipotezy. Linie zapisują się obok skanu w pliku `<skan>.qma_graticule.json` i wczytują się przy jego ponownym otwarciu.
+
+![Analiza kształtu siatki: trzy południki i dwa równoleżniki obrysowane na arkuszu Zannoniego; klasa walcowa](graticule_shape.png)
+
 **Wskazówki interpretacyjne:**
 
 * Rozróżnianie odwzorowań wymaga dużego zasięgu (najlepiej > 2–3°) i wielu punktów (> 15). Dla map lokalnych wszystkie odwzorowania dają praktycznie tę samą geometrię – wtyczka to sygnalizuje.
 * Punkty z błędami grubymi silnie przesuwają parametry odwzorowania. Wtyczka wskazuje podejrzane punkty – sprawdź je w zakładce *Analiza*, wyłącz i powtórz estymację.
 * Parametr z błędem > 10° jest praktycznie niewyznaczalny w danym zasięgu.
 * Różnica ΔAICc < 2 oznacza modele równorzędne; o wyborze powinna wtedy zdecydować wiedza historyczna (epoka, wykonawca, seria map).
+* Parametry na granicy dziedziny (np. φ₂ = 85°) albo z otwartym przedziałem ufności to rozwiązanie zdegenerowane – odwzorowanie wygrywa nadmiarem swobody, a nie zgodnością.
+* Wszystkie wskaźniki rankingu i ich progi – [Jak czytać wyniki](interpretacja_wynikow.md#9-ranking-odwzorowań).
 
 ---
 
@@ -283,7 +349,8 @@ Przyciski z ikonami (wyglądającymi jak legenda tworzonej warstwy) układają s
 
 * **Wektory przesunięć** i **okręgi błędów** – wektory są poprawnie obracane do układu skanu,
 * **Siatka układu odniesienia** – współczesna siatka (np. kilometrowa PUWG 1992) wygięta na skanie, z etykietami,
-* **Izolinie skali, rotacji i zniekształceń kątowych 2ω**.
+* **Izolinie skali, rotacji i zniekształceń kątowych 2ω**,
+* **Obszary** – punkty GCP pokolorowane według obszarów rekonstrukcji kompilacji (szare – punkty niepasujące do żadnego obszaru); szczegóły obszarów są w raporcie analizy.
 
 Ponowne wygenerowanie warstwy zastępuje poprzednią wersję (z zachowaniem jej widoczności). Warstwy usunięte ręcznie z projektu są bezpiecznie pomijane.
 
