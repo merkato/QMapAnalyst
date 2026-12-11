@@ -27,6 +27,7 @@ CONTEXTS = {
     "library_panel.py": "QMapAnalystLibrary",
     "analysis_store.py": "QMapAnalystDockWidget",
     "frame.py": "QMapAnalystDockWidget",
+    "graticule_ui.py": "QMapAnalystDockWidget",
     "import_dialog.py": "QMapAnalystLibrary",
     "coverage_dialog.py": "QMapAnalystLibrary",
     "maps_dialog.py": "QMapAnalystLibrary",
@@ -36,6 +37,7 @@ CONTEXTS = {
     "publication_dialog.py": "QMapAnalystLibrary",
     "block_panel.py": "QMapAnalystLibrary",
     "publication_rectify_dialog.py": "QMapAnalystLibrary",
+    "series_projection_dialog.py": "QMapAnalystLibrary",
     "series_report.py": "QMapAnalystLibrary",
     "rectify_dialog.py": "QMapAnalystRectify",
 }
@@ -78,6 +80,7 @@ def collect():
     for p in pj.PROJECTIONS:
         dynamic += [p.name, p.family, p.era, p.note]
     dynamic += list(pj.PARAM_LABELS.values()) + [n for n, _ in pj.PRIME_MERIDIANS]
+    dynamic += [n for n, _lon, _lat in pj.HISTORICAL_CENTRES]
     for pr in pj.PRESETS:
         dynamic += [pr["name"], pr["source"]]
     import re

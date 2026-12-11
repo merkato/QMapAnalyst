@@ -300,6 +300,10 @@ Affine – additionally different axis scales and shear (e.g. paper shrinkage).
         <translation>Map scale at the centre of the point area</translation>
     </message>
     <message>
+        <source>Odsetek losowań punktów ze zwracaniem (bootstrap), w których odwzorowanie wygrywa – stabilność rankingu</source>
+        <translation>Share of point resamplings with replacement (bootstrap) in which the projection wins – ranking stability</translation>
+    </message>
+    <message>
         <source>auto</source>
         <translation>auto</translation>
     </message>
@@ -334,6 +338,14 @@ Affine – additionally different axis scales and shear (e.g. paper shrinkage).
     <message>
         <source>Testuj hipotezę i rysuj siatkę</source>
         <translation>Test hypothesis and draw graticule</translation>
+    </message>
+    <message>
+        <source>Sprawdź historyczne środki (obserwatoria)</source>
+        <translation>Test historical centres (observatories)</translation>
+    </message>
+    <message>
+        <source>Ocena odwzorowań Cassiniego, Bonne'a, azymutalnych i innych ze środkiem w znanych obserwatoriach (Paryż, Berlin, Wrocław, Kraków, Królewiec…). Ustalony środek to mniej parametrów – AICc go premiuje, jeśli hipoteza jest trafna.</source>
+        <translation>Evaluates Cassini, Bonne, azimuthal and other projections centred on known observatories (Paris, Berlin, Breslau, Cracow, Königsberg…). A fixed centre means fewer parameters – AICc rewards it if the hypothesis is right.</translation>
     </message>
     <message>
         <source>Parametry</source>
@@ -410,6 +422,10 @@ Affine – additionally different axis scales and shear (e.g. paper shrinkage).
     <message>
         <source>Kąty 2ω</source>
         <translation>Angles 2ω</translation>
+    </message>
+    <message>
+        <source>Obszary</source>
+        <translation>Regions</translation>
     </message>
     <message>
         <source>Mapa dawna (podgląd powyżej)</source>
@@ -528,6 +544,10 @@ Affine – additionally different axis scales and shear (e.g. paper shrinkage).
         <translation>Displacement vectors created on the historical map.</translation>
     </message>
     <message>
+        <source>Obszary kompilacji</source>
+        <translation>Compilation regions</translation>
+    </message>
+    <message>
         <source>Wygenerowano okręgi błędów na mapie dawnej.</source>
         <translation>Error circles created on the historical map.</translation>
     </message>
@@ -640,12 +660,20 @@ Affine – additionally different axis scales and shear (e.g. paper shrinkage).
         <translation>Weight</translation>
     </message>
     <message>
+        <source>Bootstrap</source>
+        <translation>Bootstrap</translation>
+    </message>
+    <message>
         <source>Oczko:</source>
         <translation>Interval:</translation>
     </message>
     <message>
         <source>Hipoteza {name}: σ₀ = {s} px, ΔAICc = {d}, miejsce w rankingu: {r}.</source>
         <translation>Hypothesis {name}: σ₀ = {s} px, ΔAICc = {d}, rank: {r}.</translation>
+    </message>
+    <message>
+        <source>Ocena hipotez środka odwzorowania…</source>
+        <translation>Evaluating projection centre hypotheses…</translation>
     </message>
     <message>
         <source>Promień pewności:</source>
@@ -670,6 +698,10 @@ Affine – additionally different axis scales and shear (e.g. paper shrinkage).
     <message>
         <source>Maksymalne zniekształcenie kąta 2ω z elipsy Tissota lokalnego odwzorowania</source>
         <translation>Maximum angular distortion 2ω from the Tissot ellipse of the local mapping</translation>
+    </message>
+    <message>
+        <source>Punkty pokolorowane wg obszarów o jednolitej skali i obrocie (rekonstrukcja kompilacji mapy)</source>
+        <translation>Points coloured by regions of uniform scale and rotation (map compilation reconstruction)</translation>
     </message>
     <message>
         <source>Folder docelowy:</source>
@@ -776,6 +808,14 @@ Affine – additionally different axis scales and shear (e.g. paper shrinkage).
         <translation>QMapAnalyst – Grid (extrapolation)</translation>
     </message>
     <message>
+        <source>Rekonstrukcja kompilacji wymaga co najmniej 8 aktywnych punktów.</source>
+        <translation>Compilation reconstruction requires at least 8 active points.</translation>
+    </message>
+    <message>
+        <source>niepasujące</source>
+        <translation>unassigned</translation>
+    </message>
+    <message>
         <source>Obliczanie siatki układu odniesienia na mapie dawnej…</source>
         <translation>Computing the reference system grid on the historical map…</translation>
     </message>
@@ -872,6 +912,14 @@ Affine – additionally different axis scales and shear (e.g. paper shrinkage).
         <translation>Parameter source: {src} Verify against the description of the particular sheet.</translation>
     </message>
     <message>
+        <source>Dane nie rozróżniają historycznych środków – pasuje kilka obserwatoriów (szczegóły w raporcie).</source>
+        <translation>The data do not distinguish historical centres – several observatories fit (details in the report).</translation>
+    </message>
+    <message>
+        <source>Żaden historyczny środek nie wyjaśnia danych lepiej niż swobodne dopasowanie.</source>
+        <translation>No historical centre explains the data better than the free fit.</translation>
+    </message>
+    <message>
         <source>Punkty z resztami</source>
         <translation>Points with residuals</translation>
     </message>
@@ -940,6 +988,10 @@ No – append the new points to the existing ones.</translation>
         <translation>Distortion grid: {a} reliable segments, {b} extrapolated.</translation>
     </message>
     <message>
+        <source>Obszary kompilacji: {n} – szczegóły w raporcie analizy.</source>
+        <translation>Compilation regions: {n} – details in the analysis report.</translation>
+    </message>
+    <message>
         <source>Wygenerowano siatkę układu odniesienia (linie: {n}).</source>
         <translation>Reference system grid created ({n} lines).</translation>
     </message>
@@ -1000,6 +1052,10 @@ No – append the new points to the existing ones.</translation>
         <translation>Free fit: σ₀ = {s} px.</translation>
     </message>
     <message>
+        <source>Zgodna hipoteza środka: {c} – {p}. Wpisano ją do testu hipotezy.</source>
+        <translation>Consistent centre hypothesis: {c} – {p}. Entered into the hypothesis test.</translation>
+    </message>
+    <message>
         <source>Nakładki ({n})</source>
         <translation>Overlays ({n})</translation>
     </message>
@@ -1058,6 +1114,10 @@ No – append the new points to the existing ones.</translation>
     <message>
         <source>Ta operacja wymaga co najmniej {k} aktywnych punktów (GCP).</source>
         <translation>This operation requires at least {k} active points.</translation>
+    </message>
+    <message>
+        <source>obszar {n}</source>
+        <translation>region {n}</translation>
     </message>
     <message>
         <source>Siatka {crs}</source>
@@ -1326,6 +1386,122 @@ Update the reference coordinates of these points?</translation>
         <translation>Map extent: click the next frame corner ({n}/4)…</translation>
     </message>
     <message>
+        <source>Analiza kształtu siatki narysowanej na mapie</source>
+        <translation>Shape analysis of the graticule drawn on the map</translation>
+    </message>
+    <message>
+        <source>Obrysuj na skanie kilka południków i równoleżników siatki geograficznej mapy. Kształt linii (proste, łuki, zbieżność) wskazuje klasę odwzorowania, a promienie łuków – równoleżnik standardowy.</source>
+        <translation>Trace a few meridians and parallels of the map's graticule on the scan. The shape of the lines (straight, arcs, convergence) indicates the projection class, and the arc radii – the standard parallel.</translation>
+    </message>
+    <message>
+        <source>Południk</source>
+        <translation>Meridian</translation>
+    </message>
+    <message>
+        <source>Równoleżnik</source>
+        <translation>Parallel</translation>
+    </message>
+    <message>
+        <source>wartość, np. 20° lub 52°30′ (opcjonalnie)</source>
+        <translation>value, e.g. 20° or 52°30′ (optional)</translation>
+    </message>
+    <message>
+        <source>Długość (południk) lub szerokość (równoleżnik) z opisu siatki na mapie. Bez wartości rozpoznawana jest tylko klasa odwzorowania.</source>
+        <translation>Longitude (meridian) or latitude (parallel) from the graticule labels on the map. Without values only the projection class is recognised.</translation>
+    </message>
+    <message>
+        <source>Rysuj linię</source>
+        <translation>Draw line</translation>
+    </message>
+    <message>
+        <source>Klikaj na skanie punkty wzdłuż linii siatki (co najmniej 4 na całej długości); prawy przycisk myszy kończy linię.</source>
+        <translation>Click points along the graticule line on the scan (at least 4 over its whole length); the right mouse button finishes the line.</translation>
+    </message>
+    <message>
+        <source>Usuń ostatnią</source>
+        <translation>Remove last</translation>
+    </message>
+    <message>
+        <source>Analizuj kształt siatki</source>
+        <translation>Analyse graticule shape</translation>
+    </message>
+    <message>
+        <source>Użyj jako hipotezy</source>
+        <translation>Use as hypothesis</translation>
+    </message>
+    <message>
+        <source>Wpisuje pierwsze zgodne odwzorowanie i odczytane parametry do testu hipotezy</source>
+        <translation>Enters the first consistent projection and the derived parameters into the hypothesis test</translation>
+    </message>
+    <message>
+        <source>Parametry z siatki wpisane do testu hipotezy – uzupełnij brakujące i uruchom test.</source>
+        <translation>Graticule parameters entered into the hypothesis test – fill in missing ones and run the test.</translation>
+    </message>
+    <message>
+        <source>Linia siatki: klikaj punkty wzdłuż linii na skanie, prawy przycisk – koniec linii.</source>
+        <translation>Graticule line: click points along the line on the scan, right button – end of line.</translation>
+    </message>
+    <message>
+        <source>Linia siatki wymaga co najmniej 2 punktów – pominięto.</source>
+        <translation>A graticule line needs at least 2 points – skipped.</translation>
+    </message>
+    <message>
+        <source>Dodano linię siatki ({n} punktów).</source>
+        <translation>Graticule line added ({n} points).</translation>
+    </message>
+    <message>
+        <source>Przy mniej niż 4 punktach nie da się sprawdzić krzywizny.</source>
+        <translation>With fewer than 4 points the curvature cannot be tested.</translation>
+    </message>
+    <message>
+        <source>Nie rozpoznano klasy odwzorowania – zobacz uwagi w raporcie.</source>
+        <translation>Projection class not recognised – see the notes in the report.</translation>
+    </message>
+    <message>
+        <source>Zgodne odwzorowania nie mają parametrów do testu hipotezy.</source>
+        <translation>The consistent projections have no parameters for a hypothesis test.</translation>
+    </message>
+    <message>
+        <source>Linie: {m} południków, {p} równoleżników.</source>
+        <translation>Lines: {m} meridians, {p} parallels.</translation>
+    </message>
+    <message>
+        <source>walcowe</source>
+        <translation>cylindrical</translation>
+    </message>
+    <message>
+        <source>trapezowe</source>
+        <translation>trapezoidal</translation>
+    </message>
+    <message>
+        <source>pseudowalcowe</source>
+        <translation>pseudocylindrical</translation>
+    </message>
+    <message>
+        <source>stożkowe</source>
+        <translation>conic</translation>
+    </message>
+    <message>
+        <source>Bonne'a</source>
+        <translation>Bonne</translation>
+    </message>
+    <message>
+        <source>wielostożkowe lub poprzeczne</source>
+        <translation>polyconic or transverse</translation>
+    </message>
+    <message>
+        <source>Kształt siatki: {c}. Zgodne odwzorowania: {k}.</source>
+        <translation>Graticule shape: {c}. Consistent projections: {k}.</translation>
+    </message>
+    <message>
+        <source>Nie udało się zapisać linii siatki: {e}</source>
+        <translation>Could not save graticule lines: {e}</translation>
+    </message>
+    <message>
+        <source>Niepoprawny zapis kąta „{t}” – linia zapisana bez wartości.</source>
+        <translation>Invalid angle “{t}” – line saved without a value.</translation>
+    </message>
+    <message>
         <source>Helmert (4 parametry)</source>
         <translation>Helmert (4 parameters)</translation>
     </message>
@@ -1340,10 +1516,6 @@ Update the reference coordinates of these points?</translation>
     <message>
         <source>Plate carrée (walcowe równoodległościowe)</source>
         <translation>Plate carrée (equidistant cylindrical)</translation>
-    </message>
-    <message>
-        <source>walcowe</source>
-        <translation>cylindrical</translation>
     </message>
     <message>
         <source>XV–XVIII w.</source>
@@ -1410,10 +1582,6 @@ Update the reference coordinates of these points?</translation>
         <translation>Sanson–Flamsteed (sinusoidal)</translation>
     </message>
     <message>
-        <source>pseudowalcowe</source>
-        <translation>pseudocylindrical</translation>
-    </message>
-    <message>
         <source>XVII–XVIII w.</source>
         <translation>17th–18th c.</translation>
     </message>
@@ -1436,10 +1604,6 @@ Update the reference coordinates of these points?</translation>
     <message>
         <source>Stożkowe równoodległościowe (De l'Isle'a)</source>
         <translation>Equidistant conic (De l'Isle)</translation>
-    </message>
-    <message>
-        <source>stożkowe</source>
-        <translation>conic</translation>
     </message>
     <message>
         <source>Stożek prosty z dwoma równoleżnikami wiernymi (Ptolemeusz, J.-N. De l'Isle 1745) – mapy krajów i regionów, np. Rosji.</source>
@@ -1570,6 +1734,74 @@ Update the reference coordinates of these points?</translation>
         <translation>Warsaw</translation>
     </message>
     <message>
+        <source>Paryż – Obserwatorium Paryskie</source>
+        <translation>Paris – Paris Observatory</translation>
+    </message>
+    <message>
+        <source>Greenwich – Obserwatorium Królewskie</source>
+        <translation>Greenwich – Royal Observatory</translation>
+    </message>
+    <message>
+        <source>Berlin – obserwatorium (Encke, 1835)</source>
+        <translation>Berlin – observatory (Encke, 1835)</translation>
+    </message>
+    <message>
+        <source>Rauenberg – punkt początkowy triangulacji pruskiej</source>
+        <translation>Rauenberg – origin of the Prussian triangulation</translation>
+    </message>
+    <message>
+        <source>Wrocław – Wieża Matematyczna Uniwersytetu</source>
+        <translation>Breslau (Wroclaw) – University Mathematical Tower</translation>
+    </message>
+    <message>
+        <source>Praga – obserwatorium Klementinum</source>
+        <translation>Prague – Clementinum observatory</translation>
+    </message>
+    <message>
+        <source>Wiedeń – obserwatorium uniwersyteckie</source>
+        <translation>Vienna – university observatory</translation>
+    </message>
+    <message>
+        <source>Kraków – obserwatorium UJ</source>
+        <translation>Cracow – Jagiellonian University observatory</translation>
+    </message>
+    <message>
+        <source>Warszawa – obserwatorium UW</source>
+        <translation>Warsaw – University of Warsaw observatory</translation>
+    </message>
+    <message>
+        <source>Królewiec – obserwatorium Bessela</source>
+        <translation>Königsberg – Bessel's observatory</translation>
+    </message>
+    <message>
+        <source>Wilno – obserwatorium uniwersyteckie</source>
+        <translation>Vilnius – university observatory</translation>
+    </message>
+    <message>
+        <source>Pułkowo – obserwatorium</source>
+        <translation>Pulkovo – observatory</translation>
+    </message>
+    <message>
+        <source>Kopenhaga – Rundetaarn</source>
+        <translation>Copenhagen – Rundetaarn</translation>
+    </message>
+    <message>
+        <source>Wiedeń – katedra św. Szczepana (wieża południowa)</source>
+        <translation>Vienna – St. Stephen's Cathedral (south tower)</translation>
+    </message>
+    <message>
+        <source>Lwów – kopiec Unii Lubelskiej</source>
+        <translation>Lviv (Lemberg) – Union of Lublin Mound</translation>
+    </message>
+    <message>
+        <source>Budapeszt – Gellérthegy</source>
+        <translation>Budapest – Gellert Hill (Gellerthegy)</translation>
+    </message>
+    <message>
+        <source>Sucha Góra (Trockenberg) – Bytom, Tarnowskie Góry</source>
+        <translation>Sucha Gora (Trockenberg) – Bytom, Tarnowskie Gory</translation>
+    </message>
+    <message>
         <source>Topograficzna Karta Królestwa Polskiego (1843)</source>
         <translation>Topographic Chart of the Kingdom of Poland (1843)</translation>
     </message>
@@ -1618,8 +1850,16 @@ Update the reference coordinates of these points?</translation>
         <translation>Points with large residuals with respect to the best projection: {ids}. Gross errors strongly distort projection parameters – check them in the Analysis tab and consider disabling them before re-running the estimation.</translation>
     </message>
     <message>
-        <source>Słabo wyznaczone parametry najlepszego kandydata: {params} (błąd &gt; 10°). Prawdopodobnie nie mają wpływu na geometrię w tym zasięgu.</source>
-        <translation>Poorly determined parameters of the best candidate: {params} (error &gt; 10°). They probably have no effect on the geometry within this extent.</translation>
+        <source>Słabo wyznaczone parametry najlepszego kandydata: {params} (błąd &gt; 10° albo przedział ufności bez granicy). Prawdopodobnie nie mają wpływu na geometrię w tym zasięgu.</source>
+        <translation>Poorly determined parameters of the best candidate: {params} (error &gt; 10° or a confidence interval without a bound). They probably do not affect the geometry within this extent.</translation>
+    </message>
+    <message>
+        <source>Ranking niestabilny: w {n} losowaniach punktów (bootstrap) najlepsze odwzorowanie wygrywa tylko w {pct}% przypadków. Często wygrywają też: {names}.</source>
+        <translation>Unstable ranking: in {n} point resamplings (bootstrap) the best projection wins only {pct}% of the time. Frequent winners also include: {names}.</translation>
+    </message>
+    <message>
+        <source>Najlepsze odwzorowanie ma drugie, prawie równie dobre rozwiązanie ({alt}, ΔAICc = {d}) – parametry siatki nie są jednoznaczne.</source>
+        <translation>The best projection has a second, almost equally good solution ({alt}, ΔAICc = {d}) – the graticule parameters are ambiguous.</translation>
     </message>
     <message>
         <source>Mała liczba punktów (&lt; 15) – parametry odwzorowania mogą być słabo wyznaczone.</source>
@@ -1680,6 +1920,58 @@ Update the reference coordinates of these points?</translation>
 <context>
     <name>QMapAnalystReport</name>
     <message>
+        <source>Błąd częściowo losowy, częściowo skorelowany przestrzennie.</source>
+        <translation>Error partly random, partly spatially correlated.</translation>
+    </message>
+    <message>
+        <source>Obszary różnią się wyraźnie skalą lub obrotem – mapa zestawiona prawdopodobnie z różnych źródeł lub zdjęć.</source>
+        <translation>The regions differ clearly in scale or rotation – the map was probably compiled from different sources or surveys.</translation>
+    </message>
+    <message>
+        <source>Błąd głównie losowy (duży efekt samorodka) – typowy dla szkicu ze stolika i odczytu położeń; model wyższego rzędu niewiele da.</source>
+        <translation>Error mainly random (large nugget effect) – typical of plane-table sketching and position reading; a higher-order model will not help much.</translation>
+    </message>
+    <message>
+        <source>Błąd skorelowany przestrzennie – sąsiednie punkty przesunięte podobnie (zniekształcone bloki, różne źródła kompilacji, deformacja papieru). Korekcja lokalna (TPS) i rekonstrukcja kompilacji mają sens; zasięg wskazuje wielkość takich bloków.</source>
+        <translation>Spatially correlated error – neighbouring points are shifted alike (distorted blocks, different compilation sources, paper deformation). Local correction (TPS) and compilation reconstruction make sense; the range indicates the size of such blocks.</translation>
+    </message>
+    <message>
+        <source>Parametry ustalone – dopasowano tylko transformacje arkuszy do wspólnej siatki odwzorowania.</source>
+        <translation>Fixed parameters – only the sheet transformations to the common projection graticule were fitted.</translation>
+    </message>
+    <message>
+        <source>Parametry ustalone – dopasowano tylko położenie, skalę i obrót siatki względem skanu. Porównaj siatkę hipotezy z podziałką ramki mapy.</source>
+        <translation>Parameters fixed – only the position, scale and rotation of the graticule relative to the scan were fitted. Compare the hypothesis graticule with the graduated border of the map.</translation>
+    </message>
+    <message>
+        <source>nierozpoznany układ linii</source>
+        <translation>unrecognised line pattern</translation>
+    </message>
+    <message>
+        <source>Narysuj linie obu rodzin – południki i równoleżniki.</source>
+        <translation>Draw lines of both families – meridians and parallels.</translation>
+    </message>
+    <message>
+        <source>Żadnej linii nie da się sprawdzić pod kątem krzywizny – wskaż co najmniej 4 punkty na linii, rozłożone na całej jej długości.</source>
+        <translation>No line can be tested for curvature – mark at least 4 points per line, spread over its whole length.</translation>
+    </message>
+    <message>
+        <source>Układ linii nie pasuje do żadnej klasy odwzorowań – sprawdź oznaczenia linii lub dodaj dłuższe linie.</source>
+        <translation>The line pattern matches no projection class – check the line labels or add longer lines.</translation>
+    </message>
+    <message>
+        <source>Mapa geometrycznie jednolita – jedna transformacja wyjaśnia wszystkie punkty w granicach szumu.</source>
+        <translation>Geometrically uniform map – one transformation explains all points within the noise.</translation>
+    </message>
+    <message>
+        <source>Podział na obszary słabo uzasadniony – różnice mogą wynikać z rozkładu punktów.</source>
+        <translation>The division into regions is weakly supported – the differences may stem from the point layout.</translation>
+    </message>
+    <message>
+        <source>Obszary różnią się skalą i obrotem w granicach deformacji papieru i skanu (&lt; 1,5 %, &lt; 0,75°) – raczej lokalne zniekształcenia niż różne źródła.</source>
+        <translation>The regions differ in scale and rotation within paper and scan deformation (&lt; 1.5 %, &lt; 0.75°) – local distortions rather than different sources.</translation>
+    </message>
+    <message>
         <source>niska dokładność graficzna</source>
         <translation>low graphic accuracy</translation>
     </message>
@@ -1736,6 +2028,26 @@ Update the reference coordinates of these points?</translation>
         <translation>Scale anisotropy a/b mean / max</translation>
     </message>
     <message>
+        <source>Efekt samorodka c₀ / próg c₀ + c₁</source>
+        <translation>Nugget c₀ / sill c₀ + c₁</translation>
+    </message>
+    <message>
+        <source>Udział samorodka</source>
+        <translation>Nugget share</translation>
+    </message>
+    <message>
+        <source>Zasięg praktyczny</source>
+        <translation>Practical range</translation>
+    </message>
+    <message>
+        <source>Mediana odległości do najbliższego punktu</source>
+        <translation>Median nearest-point distance</translation>
+    </message>
+    <message>
+        <source>Seria</source>
+        <translation>Series</translation>
+    </message>
+    <message>
         <source>Zasięg punktów</source>
         <translation>Point extent</translation>
     </message>
@@ -1744,16 +2056,28 @@ Update the reference coordinates of these points?</translation>
         <translation>Fitting</translation>
     </message>
     <message>
-        <source>Błąd średni σ₀</source>
-        <translation>Standard error σ₀</translation>
-    </message>
-    <message>
-        <source>Skala w środku obszaru punktów</source>
-        <translation>Scale at the centre of the point area</translation>
-    </message>
-    <message>
         <source>Hipoteza wyraźnie gorsza od najlepszego modelu (ΔAICc ≥ 10).</source>
         <translation>The hypothesis is clearly worse than the best model (ΔAICc ≥ 10).</translation>
+    </message>
+    <message>
+        <source>{n} linii: {lay} (zakrzywionych {c} z {t} testowalnych)</source>
+        <translation>{n} lines: {lay} ({c} curved of {t} testable)</translation>
+    </message>
+    <message>
+        <source>Klasa odwzorowania</source>
+        <translation>Projection class</translation>
+    </message>
+    <message>
+        <source>Równoleżniki</source>
+        <translation>Parallels</translation>
+    </message>
+    <message>
+        <source>Południki</source>
+        <translation>Meridians</translation>
+    </message>
+    <message>
+        <source>Dokładność rysunku linii σ</source>
+        <translation>Line drawing accuracy σ</translation>
     </message>
     <message>
         <source>wysoka dokładność graficzna</source>
@@ -1840,6 +2164,10 @@ Update the reference coordinates of these points?</translation>
         <translation>Spatial autocorrelation of residuals (Moran's I)</translation>
     </message>
     <message>
+        <source>Wariogram reszt</source>
+        <translation>Residual variogram</translation>
+    </message>
+    <message>
         <source>Aktywne punkty</source>
         <translation>Active points</translation>
     </message>
@@ -1860,20 +2188,24 @@ Update the reference coordinates of these points?</translation>
         <translation>Helmert (similarity)</translation>
     </message>
     <message>
-        <source>Odwzorowanie</source>
-        <translation>Projection</translation>
+        <source>Bootstrap</source>
+        <translation>Bootstrap</translation>
     </message>
     <message>
-        <source>waga</source>
-        <translation>weight</translation>
+        <source>Błąd średni σ₀</source>
+        <translation>Standard error σ₀</translation>
     </message>
     <message>
-        <source>skala</source>
-        <translation>scale</translation>
+        <source>RMSE punktów dopasowania</source>
+        <translation>RMSE of the fitting points</translation>
     </message>
     <message>
-        <source>waga Akaike</source>
-        <translation>Akaike weight</translation>
+        <source>Skala w środku obszaru punktów</source>
+        <translation>Scale at the centre of the point area</translation>
+    </message>
+    <message>
+        <source>Zwycięstwa w bootstrapie</source>
+        <translation>Bootstrap wins</translation>
     </message>
     <message>
         <source>Obrót siatki względem skanu</source>
@@ -1882,6 +2214,14 @@ Update the reference coordinates of these points?</translation>
     <message>
         <source>Parametry odwzorowania</source>
         <translation>Projection parameters</translation>
+    </message>
+    <message>
+        <source>RMSE arkuszy</source>
+        <translation>Sheet RMSE</translation>
+    </message>
+    <message>
+        <source>Arkusz</source>
+        <translation>Sheet</translation>
     </message>
     <message>
         <source>σ₀ swobodnego dopasowania tego odwzorowania</source>
@@ -1896,12 +2236,116 @@ Update the reference coordinates of these points?</translation>
         <translation>Hypothesis assessment</translation>
     </message>
     <message>
-        <source>Parametry ustalone – dopasowano tylko położenie, skalę i obrót siatki względem skanu. Porównaj siatkę hipotezy z podziałką ramki mapy.</source>
-        <translation>Parameters fixed – only the position, scale and rotation of the graticule relative to the scan were fitted. Compare the hypothesis graticule with the graduated border of the map.</translation>
-    </message>
-    <message>
         <source>Obliczenia na sferze; współrzędne geograficzne punktów wyznaczone z układu odniesienia projektu.</source>
         <translation>Computed on a sphere; geographic coordinates of the points derived from the project reference system.</translation>
+    </message>
+    <message>
+        <source>walcowe – południki i równoleżniki to proste równoległe</source>
+        <translation>cylindrical – meridians and parallels are parallel straight lines</translation>
+    </message>
+    <message>
+        <source>trapezowe – równoleżniki proste równoległe, południki zbieżne</source>
+        <translation>trapezoidal – parallels straight and parallel, meridians converging</translation>
+    </message>
+    <message>
+        <source>pseudowalcowe – równoleżniki proste równoległe, południki zakrzywione</source>
+        <translation>pseudocylindrical – parallels straight and parallel, meridians curved</translation>
+    </message>
+    <message>
+        <source>stożkowe – równoleżniki to łuki współśrodkowe, południki proste zbieżne w ich środku</source>
+        <translation>conic – parallels are concentric arcs, meridians straight lines converging at their centre</translation>
+    </message>
+    <message>
+        <source>Bonne'a (pseudostożkowe) – równoleżniki to łuki współśrodkowe, południki zakrzywione</source>
+        <translation>Bonne (pseudoconic) – parallels are concentric arcs, meridians curved</translation>
+    </message>
+    <message>
+        <source>wielostożkowe lub poprzeczne – równoleżniki to łuki niewspółśrodkowe</source>
+        <translation>polyconic or transverse – parallels are non-concentric arcs</translation>
+    </message>
+    <message>
+        <source>Wierzchołek południków nie pokrywa się ze środkiem łuków równoleżników ({p} % promienia) – możliwe odwzorowanie pseudostożkowe lub niedokładny rysunek.</source>
+        <translation>The meridian apex does not coincide with the centre of the parallel arcs ({p} % of the radius) – possibly a pseudoconic projection or an inaccurate drawing.</translation>
+    </message>
+    <message>
+        <source>Mały zasięg siatki ({e}°) – krzywizna linii może być niewidoczna; klasyfikacja jako proste jest niepewna.</source>
+        <translation>Small graticule extent ({e}°) – line curvature may be invisible; classification as straight lines is uncertain.</translation>
+    </message>
+    <message>
+        <source>równe (walcowe równoodległościowe)</source>
+        <translation>equal (equidistant cylindrical)</translation>
+    </message>
+    <message>
+        <source>rosnące ku biegunom (Mercator)</source>
+        <translation>increasing towards the poles (Mercator)</translation>
+    </message>
+    <message>
+        <source>malejące ku biegunom (walcowe równopolowe)</source>
+        <translation>decreasing towards the poles (equal-area cylindrical)</translation>
+    </message>
+    <message>
+        <source>Równoleżnik standardowy φ₁</source>
+        <translation>Standard parallel φ₁</translation>
+    </message>
+    <message>
+        <source>Drugi równoleżnik standardowy φ₂</source>
+        <translation>Second standard parallel φ₂</translation>
+    </message>
+    <message>
+        <source>Stała stożka n</source>
+        <translation>Cone constant n</translation>
+    </message>
+    <message>
+        <source>Równoleżnik styczności (stożek styczny)</source>
+        <translation>Tangency parallel (tangent cone)</translation>
+    </message>
+    <message>
+        <source>Odstępy równoleżników</source>
+        <translation>Parallel spacing</translation>
+    </message>
+    <message>
+        <source>Stosunek boków oczka (Δx/Δy)</source>
+        <translation>Grid cell aspect ratio (Δx/Δy)</translation>
+    </message>
+    <message>
+        <source>Południk osiowy (prosty)</source>
+        <translation>Central meridian (straight)</translation>
+    </message>
+    <message>
+        <source>Kształt siatki narysowanej na mapie</source>
+        <translation>Shape of the graticule drawn on the map</translation>
+    </message>
+    <message>
+        <source>Odwzorowania zgodne z kształtem</source>
+        <translation>Projections consistent with the shape</translation>
+    </message>
+    <message>
+        <source>Kształt linii badany testem χ² (poziom 0,999): prosta vs łuk okręgu, wspólny kierunek, wspólny wierzchołek, wspólny środek łuków. Parametry z promieni łuków i kątów między południkami – wymagają oznaczenia wartości linii (stopnie).</source>
+        <translation>Line shapes tested with a χ² test (level 0.999): straight line vs circular arc, common direction, common apex, common arc centre. Parameters from arc radii and angles between meridians – they require line values (degrees).</translation>
+    </message>
+    <message>
+        <source>Hipotezy środka odwzorowania (obserwatoria i punkty początkowe)</source>
+        <translation>Projection centre hypotheses (observatories and origin points)</translation>
+    </message>
+    <message>
+        <source>Środek</source>
+        <translation>Centre</translation>
+    </message>
+    <message>
+        <source>Odwzorowanie</source>
+        <translation>Projection</translation>
+    </message>
+    <message>
+        <source>Δ wzgl. swobodnego</source>
+        <translation>Δ vs free fit</translation>
+    </message>
+    <message>
+        <source>ΔAICc – względem najlepszego odwzorowania rankingu; Δ wzgl. swobodnego &lt; 0 – ustalony środek wyjaśnia dane równie dobrze mniejszą liczbą parametrów. Dla każdego środka pokazano najlepiej pasujące odwzorowanie. Współrzędne obserwatoriów przybliżone (±1′).</source>
+        <translation>ΔAICc – relative to the best-ranked projection; Δ vs free fit &lt; 0 – the fixed centre explains the data as well with fewer parameters. The best-fitting projection is shown for each centre. Observatory coordinates approximate (±1′).</translation>
+    </message>
+    <message>
+        <source>Sąsiednie (triangulacja Delaunaya) obszary łączone kolejno wg najmniejszego przyrostu sumy kwadratów reszt Helmerta; liczba obszarów z kryterium BIC przy szumie oszacowanym z dopasowań lokalnych. Skala i obrót względem jednej transformacji dla całej mapy.</source>
+        <translation>Neighbouring regions (Delaunay triangulation) merged successively by the smallest increase of the Helmert residual sum of squares; number of regions from the BIC criterion with noise estimated from local fits. Scale and rotation relative to one transformation for the whole map.</translation>
     </message>
     <message>
         <source>Dane wejściowe</source>
@@ -1964,6 +2408,14 @@ Update the reference coordinates of these points?</translation>
         <translation>No significant autocorrelation – the residuals are random.</translation>
     </message>
     <message>
+        <source>jako odchylenie na składową</source>
+        <translation>as standard deviation per component</translation>
+    </message>
+    <message>
+        <source>{n} arkuszy, warunki zszycia narożników: {seams}, punkty wiążące: {ties}, waga zszycia w = {w}</source>
+        <translation>{n} sheets, corner seam conditions: {seams}, tie points: {ties}, seam weight w = {w}</translation>
+    </message>
+    <message>
         <source>Nie udało się dopasować żadnego odwzorowania.</source>
         <translation>No projection could be fitted.</translation>
     </message>
@@ -1972,12 +2424,32 @@ Update the reference coordinates of these points?</translation>
         <translation>Best fit</translation>
     </message>
     <message>
+        <source>waga Akaike</source>
+        <translation>Akaike weight</translation>
+    </message>
+    <message>
         <source>Kolejność w rankingu nie przesądza o odwzorowaniu. Proste odwzorowania bez dopasowywanych parametrów wygrywają, gdy dane nie wnoszą dodatkowej informacji. Porównaj siatkę geograficzną kandydatów z siatką (lub ramką z podziałką) narysowaną na mapie.</source>
         <translation>The ranking order does not determine the projection. Simple projections without fitted parameters win when the data carry no additional information. Compare the candidates' graticules with the graticule (or graduated border) drawn on the map.</translation>
     </message>
     <message>
+        <source>profil</source>
+        <translation>profile</translation>
+    </message>
+    <message>
+        <source>bootstrap</source>
+        <translation>bootstrap</translation>
+    </message>
+    <message>
         <source>ustalony</source>
         <translation>fixed</translation>
+    </message>
+    <message>
+        <source>Przedział z profilu wiarygodności: wartości parametru, przy których dopasowanie (z pozostałymi parametrami dobranymi na nowo) nie jest istotnie gorsze od najlepszego. Uwzględnia nieliniowość, więc bywa niesymetryczny; „≤”/„≥” – brak granicy w zakresie przeszukiwania, parametr praktycznie niewyznaczony. Przedział z bootstrapu: rozrzut parametru przy losowaniu punktów ze zwracaniem.</source>
+        <translation>Profile likelihood interval: parameter values at which the fit (with the remaining parameters re-optimised) is not significantly worse than the best one. It accounts for non-linearity, so it may be asymmetric; “≤”/“≥” – no bound within the search range, the parameter is practically undetermined. Bootstrap interval: spread of the parameter when resampling points with replacement.</translation>
+    </message>
+    <message>
+        <source>Inne, prawie równie dobre rozwiązanie</source>
+        <translation>Another, almost equally good solution</translation>
     </message>
     <message>
         <source>λ₀ względem historycznych południków zerowych</source>
@@ -1996,6 +2468,94 @@ Update the reference coordinates of these points?</translation>
         <translation>Free-fit parameters</translation>
     </message>
     <message>
+        <source>Seria: jedna siatka odwzorowania dla wszystkich arkuszy, każdy arkusz z własną transformacją, sąsiednie arkusze związane wspólnymi narożnikami ramek i punktami wiążącymi. Reszty w metrach w terenie.</source>
+        <translation>Series: one projection graticule for all sheets, each sheet with its own transformation, neighbouring sheets tied by shared frame corners and tie points. Residuals in ground metres.</translation>
+    </message>
+    <message>
+        <source>proste równoległe</source>
+        <translation>parallel straight lines</translation>
+    </message>
+    <message>
+        <source>proste zbieżne</source>
+        <translation>converging straight lines</translation>
+    </message>
+    <message>
+        <source>proste o nieregularnym układzie</source>
+        <translation>irregular straight lines</translation>
+    </message>
+    <message>
+        <source>jedna prosta</source>
+        <translation>one straight line</translation>
+    </message>
+    <message>
+        <source>łuki współśrodkowe</source>
+        <translation>concentric arcs</translation>
+    </message>
+    <message>
+        <source>łuki niewspółśrodkowe</source>
+        <translation>non-concentric arcs</translation>
+    </message>
+    <message>
+        <source>jeden łuk</source>
+        <translation>one arc</translation>
+    </message>
+    <message>
+        <source>równe – odwzorowanie równoodległościowe wzdłuż południków</source>
+        <translation>equal – equidistant along meridians</translation>
+    </message>
+    <message>
+        <source>nierówne – stożek wiernokątny lub równopolowy</source>
+        <translation>unequal – conformal or equal-area cone</translation>
+    </message>
+    <message>
+        <source>Brak odwzorowań, dla których środek ustala parametry.</source>
+        <translation>No projections whose parameters are fixed by a centre.</translation>
+    </message>
+    <message>
+        <source>Rekonstrukcja kompilacji – obszary o jednolitej geometrii</source>
+        <translation>Compilation reconstruction – regions of uniform geometry</translation>
+    </message>
+    <message>
+        <source>Za mało punktów (potrzeba co najmniej 8).</source>
+        <translation>Too few points (at least 8 needed).</translation>
+    </message>
+    <message>
+        <source>Liczba obszarów</source>
+        <translation>Number of regions</translation>
+    </message>
+    <message>
+        <source>Szum (z dopasowań lokalnych)</source>
+        <translation>Noise (from local fits)</translation>
+    </message>
+    <message>
+        <source>RMSE jednej transformacji</source>
+        <translation>RMSE of a single transformation</translation>
+    </message>
+    <message>
+        <source>Rozrzut skali / obrotu obszarów</source>
+        <translation>Scale / rotation spread of regions</translation>
+    </message>
+    <message>
+        <source>Przewaga podziału (kryterium BIC)</source>
+        <translation>Advantage of the division (BIC criterion)</translation>
+    </message>
+    <message>
+        <source>Obszar</source>
+        <translation>Region</translation>
+    </message>
+    <message>
+        <source>Punkty</source>
+        <translation>Points</translation>
+    </message>
+    <message>
+        <source>Skala</source>
+        <translation>Scale</translation>
+    </message>
+    <message>
+        <source>Obrót</source>
+        <translation>Rotation</translation>
+    </message>
+    <message>
         <source>parametry liczone w centroidzie punktów</source>
         <translation>parameters evaluated at the centroid of the points</translation>
     </message>
@@ -2004,12 +2564,40 @@ Update the reference coordinates of these points?</translation>
         <translation>Inconclusive – equivalent projections (ΔAICc &lt; 2)</translation>
     </message>
     <message>
+        <source>{n} losowań punktów ze zwracaniem</source>
+        <translation>{n} point resamplings with replacement</translation>
+    </message>
+    <message>
         <source>(hipoteza)</source>
         <translation>(hypothesis)</translation>
     </message>
     <message>
         <source>Skala główna odwzorowania</source>
         <translation>Principal scale of the projection</translation>
+    </message>
+    <message>
+        <source>Kilka środków pasuje równie dobrze – dane nie rozróżniają obserwatoriów (zbyt mały zasięg lub zbyt mało punktów). Ustalony środek wygrywa tu samą mniejszą liczbą parametrów; nie jest to dowód na konkretne obserwatorium.</source>
+        <translation>Several centres fit equally well – the data do not distinguish the observatories (extent too small or too few points). A fixed centre wins here merely by having fewer parameters; this is no evidence for a particular observatory.</translation>
+    </message>
+    <message>
+        <source>Żaden historyczny środek nie wyjaśnia danych lepiej niż swobodne dopasowanie – środek mógł być inny lub odwzorowanie nie ma środka w obserwatorium.</source>
+        <translation>No historical centre explains the data better than the free fit – the centre may have been elsewhere or the projection is not centred on an observatory.</translation>
+    </message>
+    <message>
+        <source>waga</source>
+        <translation>weight</translation>
+    </message>
+    <message>
+        <source>skala</source>
+        <translation>scale</translation>
+    </message>
+    <message>
+        <source>Hipoteza „{c}” ({p}) jest zgodna z danymi, prostsza od swobodnego dopasowania i wyraźnie lepsza od innych obserwatoriów.</source>
+        <translation>The hypothesis “{c}” ({p}) is consistent with the data, simpler than the free fit and clearly better than other observatories.</translation>
+    </message>
+    <message>
+        <source>Punkty niepasujące do żadnego obszaru: {n} – sprawdź je (pomyłki identyfikacji lub obiekty z innego źródła).</source>
+        <translation>Points fitting no region: {n} – check them (identification errors or features from another source).</translation>
     </message>
     <message>
         <source>Helmert (4 parametry)</source>
@@ -2256,6 +2844,74 @@ Update the reference coordinates of these points?</translation>
         <translation>Warsaw</translation>
     </message>
     <message>
+        <source>Paryż – Obserwatorium Paryskie</source>
+        <translation>Paris – Paris Observatory</translation>
+    </message>
+    <message>
+        <source>Greenwich – Obserwatorium Królewskie</source>
+        <translation>Greenwich – Royal Observatory</translation>
+    </message>
+    <message>
+        <source>Berlin – obserwatorium (Encke, 1835)</source>
+        <translation>Berlin – observatory (Encke, 1835)</translation>
+    </message>
+    <message>
+        <source>Rauenberg – punkt początkowy triangulacji pruskiej</source>
+        <translation>Rauenberg – origin of the Prussian triangulation</translation>
+    </message>
+    <message>
+        <source>Wrocław – Wieża Matematyczna Uniwersytetu</source>
+        <translation>Breslau (Wroclaw) – University Mathematical Tower</translation>
+    </message>
+    <message>
+        <source>Praga – obserwatorium Klementinum</source>
+        <translation>Prague – Clementinum observatory</translation>
+    </message>
+    <message>
+        <source>Wiedeń – obserwatorium uniwersyteckie</source>
+        <translation>Vienna – university observatory</translation>
+    </message>
+    <message>
+        <source>Kraków – obserwatorium UJ</source>
+        <translation>Cracow – Jagiellonian University observatory</translation>
+    </message>
+    <message>
+        <source>Warszawa – obserwatorium UW</source>
+        <translation>Warsaw – University of Warsaw observatory</translation>
+    </message>
+    <message>
+        <source>Królewiec – obserwatorium Bessela</source>
+        <translation>Königsberg – Bessel's observatory</translation>
+    </message>
+    <message>
+        <source>Wilno – obserwatorium uniwersyteckie</source>
+        <translation>Vilnius – university observatory</translation>
+    </message>
+    <message>
+        <source>Pułkowo – obserwatorium</source>
+        <translation>Pulkovo – observatory</translation>
+    </message>
+    <message>
+        <source>Kopenhaga – Rundetaarn</source>
+        <translation>Copenhagen – Rundetaarn</translation>
+    </message>
+    <message>
+        <source>Wiedeń – katedra św. Szczepana (wieża południowa)</source>
+        <translation>Vienna – St. Stephen's Cathedral (south tower)</translation>
+    </message>
+    <message>
+        <source>Lwów – kopiec Unii Lubelskiej</source>
+        <translation>Lviv (Lemberg) – Union of Lublin Mound</translation>
+    </message>
+    <message>
+        <source>Budapeszt – Gellérthegy</source>
+        <translation>Budapest – Gellert Hill (Gellerthegy)</translation>
+    </message>
+    <message>
+        <source>Sucha Góra (Trockenberg) – Bytom, Tarnowskie Góry</source>
+        <translation>Sucha Gora (Trockenberg) – Bytom, Tarnowskie Gory</translation>
+    </message>
+    <message>
         <source>Topograficzna Karta Królestwa Polskiego (1843)</source>
         <translation>Topographic Chart of the Kingdom of Poland (1843)</translation>
     </message>
@@ -2304,8 +2960,16 @@ Update the reference coordinates of these points?</translation>
         <translation>Points with large residuals with respect to the best projection: {ids}. Gross errors strongly distort projection parameters – check them in the Analysis tab and consider disabling them before re-running the estimation.</translation>
     </message>
     <message>
-        <source>Słabo wyznaczone parametry najlepszego kandydata: {params} (błąd &gt; 10°). Prawdopodobnie nie mają wpływu na geometrię w tym zasięgu.</source>
-        <translation>Poorly determined parameters of the best candidate: {params} (error &gt; 10°). They probably have no effect on the geometry within this extent.</translation>
+        <source>Słabo wyznaczone parametry najlepszego kandydata: {params} (błąd &gt; 10° albo przedział ufności bez granicy). Prawdopodobnie nie mają wpływu na geometrię w tym zasięgu.</source>
+        <translation>Poorly determined parameters of the best candidate: {params} (error &gt; 10° or a confidence interval without a bound). They probably do not affect the geometry within this extent.</translation>
+    </message>
+    <message>
+        <source>Ranking niestabilny: w {n} losowaniach punktów (bootstrap) najlepsze odwzorowanie wygrywa tylko w {pct}% przypadków. Często wygrywają też: {names}.</source>
+        <translation>Unstable ranking: in {n} point resamplings (bootstrap) the best projection wins only {pct}% of the time. Frequent winners also include: {names}.</translation>
+    </message>
+    <message>
+        <source>Najlepsze odwzorowanie ma drugie, prawie równie dobre rozwiązanie ({alt}, ΔAICc = {d}) – parametry siatki nie są jednoznaczne.</source>
+        <translation>The best projection has a second, almost equally good solution ({alt}, ΔAICc = {d}) – the graticule parameters are ambiguous.</translation>
     </message>
     <message>
         <source>Mała liczba punktów (&lt; 15) – parametry odwzorowania mogą być słabo wyznaczone.</source>
@@ -3673,6 +4337,22 @@ Update the reference coordinates of these points?</translation>
         <translation>Save the position of the sheets in the grid (row, column) in the library – detected after fitting or corrected in the “Grid” column</translation>
     </message>
     <message>
+        <source>Obszary kompilacji</source>
+        <translation>Compilation regions</translation>
+    </message>
+    <message>
+        <source>Punkty dopasowania wszystkich arkuszy pokolorowane wg obszarów o jednolitej skali i obrocie w nominalnym układzie ramek (deformacja papieru arkuszy usunięta) – obszary przekraczające granice arkuszy wskazują różne źródła kompilacji</source>
+        <translation>Control points of all sheets coloured by regions of uniform scale and rotation in the nominal frame layout (paper deformation of the sheets removed) - regions crossing sheet boundaries indicate different compilation sources</translation>
+    </message>
+    <message>
+        <source>Odwzorowanie serii…</source>
+        <translation>Series projection…</translation>
+    </message>
+    <message>
+        <source>Odwzorowanie kartograficzne wspólne dla wszystkich arkuszy: jedna siatka, transformacja na arkusz, arkusze związane narożnikami ramek – rozróżnia odwzorowania, których pojedynczy arkusz nie rozróżni</source>
+        <translation>Map projection shared by all sheets: one graticule, a transformation per sheet, sheets tied by frame corners – distinguishes projections a single sheet cannot</translation>
+    </message>
+    <message>
         <source>Zapisano układ siatki arkuszy w bibliotece.</source>
         <translation>The sheet grid has been saved in the library.</translation>
     </message>
@@ -3709,8 +4389,40 @@ Update the reference coordinates of these points?</translation>
         <translation>Outlier</translation>
     </message>
     <message>
+        <source>Bez zszycia</source>
+        <translation>No stitching</translation>
+    </message>
+    <message>
         <source>Brak arkuszy z ramką mapy – wyrównanie blokowe wymaga ramek (Zasięg mapy w panelu GCP).</source>
         <translation>No sheets with a map frame – the block adjustment needs frames (Map extent in the GCP panel).</translation>
+    </message>
+    <message>
+        <source>Arkusz spoza cięcia arkuszowego (np. w innej skali, arkusz pośredni): jego narożniki nie są zszywane z sąsiadami. Zapisywane w bibliotece.</source>
+        <translation>Sheet outside the regular sheet layout (e.g. at a different scale, an intermediate sheet): its corners are not stitched to the neighbours. Saved in the library.</translation>
+    </message>
+    <message>
+        <source>błąd głównie losowy</source>
+        <translation>mainly random error</translation>
+    </message>
+    <message>
+        <source>błąd skorelowany przestrzennie</source>
+        <translation>spatially correlated error</translation>
+    </message>
+    <message>
+        <source>błąd częściowo skorelowany</source>
+        <translation>partly correlated error</translation>
+    </message>
+    <message>
+        <source>Rekonstrukcja kompilacji serii wymaga co najmniej 2 arkuszy w siatce i 8 punktów dopasowania.</source>
+        <translation>Reconstructing the compilation of a series requires at least 2 sheets in the grid and 8 control points.</translation>
+    </message>
+    <message>
+        <source>Wydawnictwo – obszary kompilacji</source>
+        <translation>Series - compilation regions</translation>
+    </message>
+    <message>
+        <source>niepasujące</source>
+        <translation>unassigned</translation>
     </message>
     <message>
         <source>wiersz, kolumna w siatce arkuszy – zapisane w bibliotece</source>
@@ -3729,8 +4441,20 @@ Update the reference coordinates of these points?</translation>
         <translation>Stitched corners: {n} nodes (corners far apart after the preliminary fit are not joined).</translation>
     </message>
     <message>
+        <source>Kompilacja (układ ramek, {n} arkuszy): obszarów {k}, rozrzut skali {ds}%, obrotu {dr}° – {v}</source>
+        <translation>Compilation (frame layout, {n} sheets): {k} regions, scale spread {ds}%, rotation {dr}° - {v}</translation>
+    </message>
+    <message>
         <source>Szczeliny na stykach (narożniki ramek): średnio {a} m, maks. {b} m.</source>
         <translation>Seam gaps (frame corners): mean {a} m, max. {b} m.</translation>
+    </message>
+    <message>
+        <source>Arkusze bez zszywania narożników: {s}.</source>
+        <translation>Sheets without corner stitching: {s}.</translation>
+    </message>
+    <message>
+        <source>Podejrzanie odległe zszyte narożniki: {s} – jeśli arkusz jest spoza cięcia arkuszowego (inna skala), zaznacz „Bez zszycia”.</source>
+        <translation>Suspiciously distant stitched corners: {s} – if a sheet is outside the regular sheet layout (different scale), tick “No stitching”.</translation>
     </message>
     <message>
         <source>Arkusze bez wspólnych narożników z sąsiadami: {s}.</source>
@@ -3745,8 +4469,20 @@ Update the reference coordinates of these points?</translation>
         <translation>Outlier sheet: {s} – its points are systematically shifted relative to the neighbours.</translation>
     </message>
     <message>
+        <source>Wariogram reszt: samorodek {p}% progu, zasięg {d} km – {k}.</source>
+        <translation>Residual variogram: nugget {p}% of sill, range {d} km – {k}.</translation>
+    </message>
+    <message>
         <source>Pominięte arkusze bez ramki mapy: {s}.</source>
         <translation>Skipped sheets without a map frame: {s}.</translation>
+    </message>
+    <message>
+        <source>Arkusze w tym samym polu siatki: {s} – popraw kolumnę „Siatka”, bo błędne położenie arkusza udaje odrębny obszar kompilacji.</source>
+        <translation>Sheets in the same grid cell: {s} - correct the "Grid" column, as a misplaced sheet mimics a separate compilation region.</translation>
+    </message>
+    <message>
+        <source>obszar {n}</source>
+        <translation>region {n}</translation>
     </message>
     <message>
         <source>Nie można wyrównać: {e}</source>
@@ -3809,6 +4545,14 @@ Update the reference coordinates of these points?</translation>
         <translation>Also save a blended COG mosaic</translation>
     </message>
     <message>
+        <source>Zapisz mapę niepewności położenia (σ, GeoTIFF)</source>
+        <translation>Save positional uncertainty map (σ, GeoTIFF)</translation>
+    </message>
+    <message>
+        <source>Średni błąd położenia punktu mozaiki [m]: niepewność transformacji arkuszy z wyrównania blokowego i interpolacji pola korekcji (kriging z wariogramu reszt). Warstwa „wiarygodność” – gdzie mozaice można ufać, a gdzie brakuje punktów dopasowania.</source>
+        <translation>Mean positional error of a mosaic point [m]: uncertainty of the sheet transformations from the block adjustment and of the correction field interpolation (kriging from the residual variogram). A “reliability” layer – where the mosaic can be trusted and where fitting points are missing.</translation>
+    </message>
+    <message>
         <source>Zapisz siatkę, priorytet i zasięgi arkuszy w bibliotece</source>
         <translation>Save the grid, priority and sheet footprints in the library</translation>
     </message>
@@ -3823,6 +4567,10 @@ Update the reference coordinates of these points?</translation>
     <message>
         <source>Mozaika z blendowaniem…</source>
         <translation>Blended mosaic…</translation>
+    </message>
+    <message>
+        <source>Mapa niepewności położenia…</source>
+        <translation>Positional uncertainty map…</translation>
     </message>
     <message>
         <source>luźno</source>
@@ -3877,6 +4625,10 @@ Update the reference coordinates of these points?</translation>
         <translation>{n} sheets saved in the folder {d}.</translation>
     </message>
     <message>
+        <source>{t} – niepewność położenia σ [m]</source>
+        <translation>{t} – positional uncertainty σ [m]</translation>
+    </message>
+    <message>
         <source>{t} – mozaika z blendowaniem</source>
         <translation>{t} – blended mosaic</translation>
     </message>
@@ -3889,12 +4641,144 @@ Update the reference coordinates of these points?</translation>
         <translation>Could not process the sheets: {e}</translation>
     </message>
     <message>
+        <source>Niepewność położenia σ: mediana {m} m, 95% obszaru poniżej {p} m.</source>
+        <translation>Positional uncertainty σ: median {m} m, 95% of the area below {p} m.</translation>
+    </message>
+    <message>
         <source>{t} – mozaika</source>
         <translation>{t} – mosaic</translation>
     </message>
     <message>
         <source>Brak pliku skanu: {s} – arkusze zostaną pominięte.</source>
         <translation>Scan file missing: {s} – these sheets will be skipped.</translation>
+    </message>
+    <message>
+        <source>Odwzorowanie serii</source>
+        <translation>Series projection</translation>
+    </message>
+    <message>
+        <source>Jedna siatka odwzorowania dla wszystkich arkuszy: każdy arkusz ma własną transformację (skan, skurcz papieru), a sąsiednie arkusze wiążą wspólne narożniki ramek i punkty wiążące. O kształcie siatki decyduje zasięg całej serii, a nie pojedynczego arkusza.</source>
+        <translation>One projection graticule for all sheets: each sheet has its own transformation (scan, paper shrinkage), and neighbouring sheets are tied by shared frame corners and tie points. The graticule shape is determined by the extent of the whole series, not of a single sheet.</translation>
+    </message>
+    <message>
+        <source>Afiniczny (skurcz papieru)</source>
+        <translation>Affine (paper shrinkage)</translation>
+    </message>
+    <message>
+        <source>Helmert (podobieństwo)</source>
+        <translation>Helmert (similarity)</translation>
+    </message>
+    <message>
+        <source>Szacuj odwzorowanie serii</source>
+        <translation>Estimate series projection</translation>
+    </message>
+    <message>
+        <source>Odsetek losowań punktów ze zwracaniem (bootstrap), w których odwzorowanie wygrywa – stabilność rankingu</source>
+        <translation>Share of point resamplings with replacement (bootstrap) in which the projection wins – ranking stability</translation>
+    </message>
+    <message>
+        <source>Test hipotezy – znane parametry odwzorowania</source>
+        <translation>Hypothesis test – known projection parameters</translation>
+    </message>
+    <message>
+        <source>— własne parametry —</source>
+        <translation>— custom parameters —</translation>
+    </message>
+    <message>
+        <source>Odwzorowanie:</source>
+        <translation>Projection:</translation>
+    </message>
+    <message>
+        <source>Testuj hipotezę</source>
+        <translation>Test hypothesis</translation>
+    </message>
+    <message>
+        <source>Sprawdź historyczne środki (obserwatoria)</source>
+        <translation>Test historical centres (observatories)</translation>
+    </message>
+    <message>
+        <source>Odwzorowania ze środkiem w znanych obserwatoriach – ustalony środek to mniej parametrów, AICc go premiuje, jeśli hipoteza jest trafna.</source>
+        <translation>Projections centred on known observatories – a fixed centre means fewer parameters, AICc rewards it if the hypothesis is right.</translation>
+    </message>
+    <message>
+        <source>Eksport CSV</source>
+        <translation>CSV export</translation>
+    </message>
+    <message>
+        <source>Odwzorowanie</source>
+        <translation>Projection</translation>
+    </message>
+    <message>
+        <source>Waga</source>
+        <translation>Weight</translation>
+    </message>
+    <message>
+        <source>Bootstrap</source>
+        <translation>Bootstrap</translation>
+    </message>
+    <message>
+        <source>Układ biblioteki</source>
+        <translation>Library CRS</translation>
+    </message>
+    <message>
+        <source>Wynik nierozstrzygnięty – odwzorowania równorzędne albo ranking niestabilny w bootstrapie. Szczegóły pod tabelą.</source>
+        <translation>Inconclusive – equivalent projections or a ranking unstable in the bootstrap. Details below the table.</translation>
+    </message>
+    <message>
+        <source>np. 17°02′ E, 17 2 0 lub 17,033</source>
+        <translation>e.g. 17°02′ E, 17 2 0 or 17.033</translation>
+    </message>
+    <message>
+        <source>np. 51° N lub 51,0</source>
+        <translation>e.g. 51° N or 51.0</translation>
+    </message>
+    <message>
+        <source>Hipoteza: σ₀ = {s} m, ΔAICc = {d}, miejsce w rankingu: {r}.</source>
+        <translation>Hypothesis: σ₀ = {s} m, ΔAICc = {d}, rank: {r}.</translation>
+    </message>
+    <message>
+        <source>Dane nie rozróżniają historycznych środków – pasuje kilka obserwatoriów (szczegóły w raporcie).</source>
+        <translation>The data do not distinguish historical centres – several observatories fit (details in the report).</translation>
+    </message>
+    <message>
+        <source>Żaden historyczny środek nie wyjaśnia danych lepiej niż swobodne dopasowanie.</source>
+        <translation>No historical centre explains the data better than the free fit.</translation>
+    </message>
+    <message>
+        <source>zszycie narożników: w = {w}</source>
+        <translation>corner seams: w = {w}</translation>
+    </message>
+    <message>
+        <source>od</source>
+        <translation>from</translation>
+    </message>
+    <message>
+        <source>Zgodna hipoteza środka: {c} – {p}.</source>
+        <translation>Consistent centre hypothesis: {c} – {p}.</translation>
+    </message>
+    <message>
+        <source>Układ biblioteki ({crs})</source>
+        <translation>Library CRS ({crs})</translation>
+    </message>
+    <message>
+        <source>Najlepsze dopasowanie: {name} (σ₀ = {s} m, waga {w}%, bootstrap {b}%).</source>
+        <translation>Best fit: {name} (σ₀ = {s} m, weight {w}%, bootstrap {b}%).</translation>
+    </message>
+    <message>
+        <source> (hipoteza)</source>
+        <translation> (hypothesis)</translation>
+    </message>
+    <message>
+        <source>Podaj wartość parametru: {p}</source>
+        <translation>Enter a value for: {p}</translation>
+    </message>
+    <message>
+        <source>Niepoprawny zapis kąta „{t}” ({p}).</source>
+        <translation>Invalid angle “{t}” ({p}).</translation>
+    </message>
+    <message>
+        <source>Szerokość poza zakresem ±90°: {p}</source>
+        <translation>Latitude outside ±90°: {p}</translation>
     </message>
     <message>
         <source>Dokładność map w czasie</source>
@@ -4219,6 +5103,10 @@ Update the reference coordinates of these points?</translation>
         <translation>The equation system is singular – the points are collinear or duplicated.</translation>
     </message>
     <message>
+        <source>Seria arkuszy: układ nieoznaczony – arkusz bez punktów dopasowania, punktów wiążących i sąsiadów.</source>
+        <translation>Sheet series: underdetermined system – a sheet without fitting points, tie points or neighbours.</translation>
+    </message>
+    <message>
         <source>Brak scipy.optimize – estymacja odwzorowania niemożliwa.</source>
         <translation>scipy.optimize is missing – projection estimation is not possible.</translation>
     </message>
@@ -4227,16 +5115,28 @@ Update the reference coordinates of these points?</translation>
         <translation>Projection estimation requires at least {k} active points (&gt; 15 recommended).</translation>
     </message>
     <message>
-        <source>Odwzorowanie nie jest określone dla tych parametrów w obszarze punktów.</source>
-        <translation>The projection is not defined for these parameters within the point area.</translation>
+        <source>Liczba współrzędnych geograficznych nie zgadza się z liczbą punktów arkuszy.</source>
+        <translation>The number of geographic coordinates does not match the number of sheet points.</translation>
     </message>
     <message>
         <source>Brak danych estymacji.</source>
         <translation>No estimation data.</translation>
     </message>
     <message>
+        <source>Nieznany model arkusza: {m}</source>
+        <translation>Unknown sheet model: {m}</translation>
+    </message>
+    <message>
+        <source>Seria arkuszy: nieoczekiwany układ obserwacji.</source>
+        <translation>Sheet series: unexpected observation layout.</translation>
+    </message>
+    <message>
         <source>Kandydat referencyjny nie ma odwzorowania geograficznego.</source>
         <translation>The reference candidate has no geographic projection.</translation>
+    </message>
+    <message>
+        <source>Odwzorowanie nie jest określone dla tych parametrów w obszarze punktów.</source>
+        <translation>The projection is not defined for these parameters within the point area.</translation>
     </message>
     <message>
         <source>Helmert (4 parametry)</source>

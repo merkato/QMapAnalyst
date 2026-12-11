@@ -26,7 +26,7 @@ from qgis.PyQt.QtWidgets import (
 )
 from qgis.core import (
     Qgis, QgsApplication, QgsCoordinateReferenceSystem, QgsCoordinateTransform, QgsGeometry,
-    QgsMessageLog, QgsPointXY, QgsProject, QgsRasterLayer, QgsRectangle, QgsSettings, QgsUnitTypes,
+    QgsCategorizedSymbolRenderer, QgsMarkerSymbol, QgsMessageLog, QgsPointXY, QgsProject, QgsRasterLayer, QgsRectangle, QgsRendererCategory, QgsSettings, QgsUnitTypes,
 )
 from qgis.gui import (
     QgsCollapsibleGroupBox, QgsFileWidget, QgsMapCanvas, QgsMapToolEmitPoint, QgsMapToolPan, QgsMapToolZoom, QgsVertexMarker,
@@ -43,6 +43,8 @@ from .lang import num
 from .library import normalize as lib_normalize
 from .analysis_store import LibraryAnalysisMixin
 from .frame import SETTINGS_SHOW_FRAME, MapFrameMixin
+from .graticule_ui import GraticuleTraceMixin
+from . import compilation as cp
 from .library import COMPUTABLE_STATUSES
 from .library_panel import LibraryPanel, status_labels as lib_status_labels, type_labels as lib_type_labels
 from .widgets import ComboDelegate, FlowLayout
@@ -121,6 +123,8 @@ class AnalysisState:
         self.unit = unit
         self.comparison = []
         self.moran = None
+        self.variogram = None
+        self.compilation = None
         self.distortion = None
         self._grids = {}
 
@@ -229,7 +233,7 @@ def _num_item(value, digits=2, editable=False, color=None, tip=None):
 #  Panel
 # ---------------------------------------------------------------------------
 
-class QMapAnalystDockWidget(LibraryAnalysisMixin, MapFrameMixin, QDockWidget):
+class QMapAnalystDockWidget(LibraryAnalysisMixin, MapFrameMixin, GraticuleTraceMixin, QDockWidget):
 
     def __init__(self, iface, parent=None):
         super().__init__("QMapAnalyst", parent)
@@ -258,6 +262,8 @@ class QMapAnalystDockWidget(LibraryAnalysisMixin, MapFrameMixin, QDockWidget):
         self.map_frame = None          # ramka mapy na skanie (4 rogi) – None: cały skan
         self._frame_capture = None     # rogi wskazywane w trybie „Zasięg mapy”
         self._frame_bands = {}
+        self.grat_lines, self._grat_current, self._grat_bands, self.graticule_result = [], None, [], None
+        self.centre_rows = None
         self._lib_outside = 0          # „Następny z zestawu” – pominięte jako poza zasięgiem mapy
         self.absent = {}               # uid -> (nazwa, uwagi): punkty zestawu nieobecne na tej mapie
         self.library_analysis = None   # library.Analysis bieżącej mapy (po zapisie / odczycie)
@@ -698,14 +704,16 @@ class QMapAnalystDockWidget(LibraryAnalysisMixin, MapFrameMixin, QDockWidget):
         lay.addLayout(row)
 
         split = QSplitter(Qt.Orientation.Vertical)
-        self.tbl_proj = QTableWidget(0, 5)
+        self.tbl_proj = QTableWidget(0, 6)
         self.tbl_proj.setHorizontalHeaderLabels([
-            self.tr("Odwzorowanie"), "σ₀ [px]", "ΔAICc", self.tr("Waga"), self.tr("Skala"),
+            self.tr("Odwzorowanie"), "σ₀ [px]", "ΔAICc", self.tr("Waga"), self.tr("Skala"), self.tr("Bootstrap"),
         ])
         self.tbl_proj.horizontalHeaderItem(4).setToolTip(self.tr("Skala mapy w środku obszaru punktów"))
+        self.tbl_proj.horizontalHeaderItem(5).setToolTip(self.tr(
+            "Odsetek losowań punktów ze zwracaniem (bootstrap), w których odwzorowanie wygrywa – stabilność rankingu"))
         hh = self.tbl_proj.horizontalHeader()
         hh.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        for c in range(1, 5):
+        for c in range(1, 6):
             hh.setSectionResizeMode(c, QHeaderView.ResizeMode.ResizeToContents)
         self.tbl_proj.verticalHeader().setDefaultSectionSize(22)
         self.tbl_proj.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
@@ -717,6 +725,7 @@ class QMapAnalystDockWidget(LibraryAnalysisMixin, MapFrameMixin, QDockWidget):
         split.addWidget(self.txt_proj)
         lay.addWidget(split, 1)
         lay.addWidget(self._build_hypothesis_box())
+        lay.addWidget(self._build_graticule_box())
 
         row = QHBoxLayout()
         self.cmb_grat_step = QComboBox()
@@ -790,6 +799,12 @@ class QMapAnalystDockWidget(LibraryAnalysisMixin, MapFrameMixin, QDockWidget):
         self.btn_hypothesis = _button(self.tr("Testuj hipotezę i rysuj siatkę"), "/mIconGlobe.svg")
         self.btn_hypothesis.clicked.connect(self.run_hypothesis)
         form.addRow(self.btn_hypothesis)
+        self.btn_centres = _button(self.tr("Sprawdź historyczne środki (obserwatoria)"), "/mIconGlobe.svg",
+                                   self.tr("Ocena odwzorowań Cassiniego, Bonne'a, azymutalnych i innych ze środkiem w znanych "
+                                           "obserwatoriach (Paryż, Berlin, Wrocław, Kraków, Królewiec…). Ustalony środek to mniej "
+                                           "parametrów – AICc go premiuje, jeśli hipoteza jest trafna."))
+        self.btn_centres.clicked.connect(self.run_centre_hypotheses)
+        form.addRow(self.btn_centres)
         self.update_hypothesis_fields()
         return box
 
@@ -862,6 +877,34 @@ class QMapAnalystDockWidget(LibraryAnalysisMixin, MapFrameMixin, QDockWidget):
         if free is not None and np.isfinite(free.sigma0_px):
             msg += " " + self.tr("Swobodne dopasowanie: σ₀ = {s} px.").format(s=num(free.sigma0_px, 2))
         self.set_status(msg, "ok" if cand.delta_aicc < 2 else "warn")
+
+    @guarded
+    def run_centre_hypotheses(self):
+        if self.projection is None or self.projection_stale:
+            self.estimate_projection()
+            if self.projection is None:
+                return
+        with self.busy(self.tr("Ocena hipotez środka odwzorowania…")):
+            self.centre_rows = pj.centre_hypotheses(self.projection)
+        colors = report.palette_colors(self.txt_proj)
+        self.txt_proj.setHtml(report.centres_html(self.centre_rows, colors))
+        best, status = pj.centre_verdict(self.centre_rows)
+        if status == "supported":
+            self.set_status(self.tr("Zgodna hipoteza środka: {c} – {p}. Wpisano ją do testu hipotezy.").format(
+                c=self.tr(best["centre"]), p=self.tr(best["cand"].name)), "ok")
+            i = self.cmb_hyp_proj.findData(best["key"])
+            if i >= 0:
+                self.cmb_hyp_proj.setCurrentIndex(i)
+            for k, ed in self.hyp_edits.items():
+                v = best["cand"].params_deg.get(k) if k in pj.CENTRE_PARAMS[best["key"]] else None
+                ed.setText("" if v is None else f"{v:.4f}")
+            j = self.cmb_hyp_meridian.findData("Greenwich")
+            if j >= 0:
+                self.cmb_hyp_meridian.setCurrentIndex(j)
+        elif status == "ambiguous":
+            self.set_status(self.tr("Dane nie rozróżniają historycznych środków – pasuje kilka obserwatoriów (szczegóły w raporcie)."), "warn")
+        else:
+            self.set_status(self.tr("Żaden historyczny środek nie wyjaśnia danych lepiej niż swobodne dopasowanie."), "warn")
 
     # --- warstwy --------------------------------------------------------
     def _layer_button(self, icon, text, tip, slot):
@@ -968,9 +1011,13 @@ class QMapAnalystDockWidget(LibraryAnalysisMixin, MapFrameMixin, QDockWidget):
                                    self.tr("Izolinie zniekształceń kątowych") + " – " +
                                    self.tr("Maksymalne zniekształcenie kąta 2ω z elipsy Tissota lokalnego odwzorowania"),
                                    lambda: self.generate_isolines("omega"))
+        self.btn_gen_regions = B(icons.points(), self.tr("Obszary"),
+                                 self.tr("Obszary kompilacji") + " – " +
+                                 self.tr("Punkty pokolorowane wg obszarów o jednolitej skali i obrocie (rekonstrukcja kompilacji mapy)"),
+                                 self.generate_compilation_regions)
         old_grp = group(self.tr("Mapa dawna (podgląd powyżej)"),
                         [self.btn_gen_old_vectors, self.btn_gen_old_circles, self.btn_gen_historic_grid,
-                         self.btn_gen_iso_scale, self.btn_gen_iso_rot, self.btn_gen_iso_omega])
+                         self.btn_gen_iso_scale, self.btn_gen_iso_rot, self.btn_gen_iso_omega, self.btn_gen_regions])
 
         row = QHBoxLayout()
         row.setSpacing(4)
@@ -993,7 +1040,7 @@ class QMapAnalystDockWidget(LibraryAnalysisMixin, MapFrameMixin, QDockWidget):
         self._result_buttons = [
             self.btn_gen_points, self.btn_gen_vectors, self.btn_gen_circles, self.btn_gen_grid,
             self.btn_gen_old_vectors, self.btn_gen_old_circles, self.btn_gen_historic_grid,
-            self.btn_gen_iso_scale, self.btn_gen_iso_rot, self.btn_gen_iso_omega,
+            self.btn_gen_iso_scale, self.btn_gen_iso_rot, self.btn_gen_iso_omega, self.btn_gen_regions,
         ]
         return _scrollable(tab)
 
@@ -1175,6 +1222,7 @@ class QMapAnalystDockWidget(LibraryAnalysisMixin, MapFrameMixin, QDockWidget):
         self.update_enabled_state()
         self.set_status(self.tr("Skan wczytany: {w} × {h} px. Dodaj lub wczytaj punkty GCP.").format(
             w=layer.width(), h=layer.height()), "ok")
+        self.load_graticule_lines()
         self.on_scan_changed()
 
     def zoom_full_old(self):
@@ -1366,6 +1414,8 @@ class QMapAnalystDockWidget(LibraryAnalysisMixin, MapFrameMixin, QDockWidget):
 
     @guarded
     def on_old_canvas_clicked(self, point, button):
+        if self.graticule_click(QgsPointXY(point), button):
+            return
         if button != Qt.MouseButton.LeftButton:
             return
         if self.frame_click(QgsPointXY(point)):
@@ -2167,6 +2217,8 @@ class QMapAnalystDockWidget(LibraryAnalysisMixin, MapFrameMixin, QDockWidget):
                     "y": me.morans_i(old, v[:, 1], 499),
                     "abs": me.morans_i(old, fit.errors, 499),
                 }
+                st.variogram = me.residual_variogram(np.asarray(ref, float) * m_per_unit, fit.residuals * m_per_unit)
+                st.compilation = cp.reconstruct(old, np.asarray(ref, float) * m_per_unit)
             if len(idx) >= 4 and st.warp.ok:
                 st.distortion = me.summarize_distortion(st.grid())
             self.analysis = st
@@ -2216,6 +2268,7 @@ class QMapAnalystDockWidget(LibraryAnalysisMixin, MapFrameMixin, QDockWidget):
         st = self.analysis
         ctx = {
             "fit": st.fit, "comparison": st.comparison, "distortion": st.distortion, "moran": st.moran,
+            "variogram": st.variogram, "compilation": st.compilation,
             "n_total": len(self.gcps), "crs_label": self.ref_crs_label(), "dpi": float(self.spin_dpi.value()),
             "labels": st.labels, "unit": st.unit, "m_per_unit": st.m_per_unit,
         }
@@ -2429,6 +2482,34 @@ class QMapAnalystDockWidget(LibraryAnalysisMixin, MapFrameMixin, QDockWidget):
         self.set_status(self.tr("Wygenerowano wektory przesunięć na mapie dawnej."), "ok")
 
     @guarded
+    def generate_compilation_regions(self):
+        if not self._require(raster=True):
+            return
+        st = self.analysis
+        res = st.compilation
+        if res is None:
+            self.set_status(self.tr("Rekonstrukcja kompilacji wymaga co najmniej 8 aktywnych punktów."), "warn")
+            return
+        lyr = self._old_layer("Point", self.tr("Obszary kompilacji"),
+                              [("id", "int"), ("region", "int"), ("local_scale", "double"), ("local_rot", "double")])
+        items = []
+        for k, row in enumerate(st.active_idx):
+            x, y = st.fit.src[k]
+            reg = int(res.labels[k]) + 1
+            items.append((QgsGeometry.fromPointXY(QgsPointXY(x, y)),
+                          [row + 1, reg, float(res.local_scale[k] / res.global_scale), float(res.local_rotation[k] - res.global_rotation)]))
+        add_features(lyr, items)
+        cats = []
+        for reg in sorted(set(int(v) for v in res.labels)):
+            color = cp.UNASSIGNED_COLOR if reg < 0 else cp.REGION_COLORS[reg % len(cp.REGION_COLORS)]
+            sym = QgsMarkerSymbol.createSimple({"name": "circle", "color": color, "outline_color": "white", "size": "3"})
+            label = self.tr("niepasujące") if reg < 0 else self.tr("obszar {n}").format(n=reg + 1)
+            cats.append(QgsRendererCategory(reg + 1, sym, label))
+        lyr.setRenderer(QgsCategorizedSymbolRenderer("region", cats))
+        self.registry.set_old("old.regions", lyr)
+        self.set_status(self.tr("Obszary kompilacji: {n} – szczegóły w raporcie analizy.").format(n=res.n_regions), "ok")
+
+    @guarded
     def generate_old_circles(self):
         if not self._require(raster=True):
             return
@@ -2560,7 +2641,7 @@ class QMapAnalystDockWidget(LibraryAnalysisMixin, MapFrameMixin, QDockWidget):
             self.set_status(self.tr("Estymacja odwzorowania wymaga co najmniej {k} aktywnych punktów (GCP).").format(k=need), "warn")
             return
         ll = self._lonlat(ref)
-        self.progress.setRange(0, len(pj.PROJECTIONS))
+        self.progress.setRange(0, len(pj.PROJECTIONS) + 2)            # + profil wiarygodności i bootstrap
         self.progress.setValue(0)
         self.progress.show()
 
@@ -2623,6 +2704,7 @@ class QMapAnalystDockWidget(LibraryAnalysisMixin, MapFrameMixin, QDockWidget):
             sc = QTableWidgetItem(report.fmt_scale(c.scale_denominator(dpi)))
             sc.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             t.setItem(r, 4, sc)
+            t.setItem(r, 5, _num_item(c.boot_share * 100, 0))
         t.blockSignals(False)
         if best is not None:
             t.selectRow(est.candidates.index(best))
@@ -2874,6 +2956,8 @@ class QMapAnalystDockWidget(LibraryAnalysisMixin, MapFrameMixin, QDockWidget):
         self.old_canvas.refresh()
         self.old_raster_layer = None
         self.map_frame = None
+        self.grat_lines, self._grat_current, self.graticule_result = [], None, None
+        self._drop_graticule_bands()
         self.analysis = None
         self.analysis_stale = False
         self.projection = None
@@ -2956,10 +3040,9 @@ class QMapAnalystDockWidget(LibraryAnalysisMixin, MapFrameMixin, QDockWidget):
         dpi = float(self.spin_dpi.value())
         rows = []
         for r, c in enumerate(self.projection.candidates, 1):
-            params = "; ".join(f"{k}={v:.4f}±{c.params_std_deg.get(k, float('nan')):.4f}" for k, v in c.params_deg.items())
             rows.append([r, c.key, c.name, f"{c.sigma0_px:.4f}", f"{c.delta_aicc:.3f}", f"{c.weight:.4f}",
-                         f"{c.scale_denominator(dpi):.0f}", params])
-        return ex.write_csv(path, ["rank", "key", "name", "sigma0_px", "delta_aicc", "weight",
+                         f"{c.boot_share:.3f}", f"{c.scale_denominator(dpi):.0f}", pj.candidate_params_text(c)])
+        return ex.write_csv(path, ["rank", "key", "name", "sigma0_px", "delta_aicc", "weight", "bootstrap_share",
                                    f"scale_{int(dpi)}dpi", "params_deg"], rows)
 
     # ------------------------------------------------------------------

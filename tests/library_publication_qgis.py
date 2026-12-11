@@ -22,6 +22,7 @@ qgs = QgsApplication([], True)
 qgs.initQgis()
 from qgis.gui import QgsMapCanvas  # noqa: E402
 from qgis.PyQt.QtWidgets import QFileDialog, QMainWindow, QMessageBox  # noqa: E402
+from qgis.PyQt.QtCore import Qt as _Qt_  # noqa: E402
 
 dock_mod = __import__(f"{PKG}.dockwidget", fromlist=["*"])
 lp = __import__(f"{PKG}.library_panel", fromlist=["*"])
@@ -105,6 +106,45 @@ assert blk.add_layers() == [poly, lines] and len(project.mapLayers()) == n_layer
 blk.sld_seam.setValue(40)
 blk.recompute()                                                       # warstwy w projekcie odświeżane same
 assert poly.featureCount() == 3 and "Zszyte narożniki" in blk.lbl_info.text()
+# rekonstrukcja kompilacji serii w nominalnym układzie ramek
+comp = blk.compilation()
+if comp is not None:
+    assert "Kompilacja (układ ramek" in blk.lbl_info.text(), blk.lbl_info.text()
+    reg = blk.add_regions_layer()
+    assert reg.featureCount() == len(comp[1]) and reg.crs().authid() == "EPSG:2180"
+    n_layers = len(project.mapLayers())
+    assert blk.add_regions_layer() is reg and len(project.mapLayers()) == n_layers
+else:
+    assert blk.add_regions_layer() is None
+print("compilation ->", None if comp is None else (comp[0].n_regions, comp[0].verdict, len(comp[1])))
+# arkusz bez zszywania narożników – zapis w bibliotece
+bpm = __import__(f"{PKG}.block_panel", fromlist=["*"])
+lab1 = blk.sheets[0].label
+r1 = next(r for r in range(blk.tbl.rowCount()) if blk.tbl.item(r, 0).text() == lab1)
+blk.tbl.item(r1, bpm.FREE_COLUMN).setCheckState(_Qt_.CheckState.Checked)
+blk.recompute()
+k1 = 0
+assert blk.sheets[k1].free and f"Arkusze bez zszywania narożników: {lab1}" in blk.lbl_info.text(), blk.lbl_info.text()
+with panel.library() as lib_:
+    assert lib_.get_analysis(blk.sheets[k1].key).free_corners == 1
+assert blk.set_free(k1, False) and not blk.sheets[k1].free
+blk.recompute()
+# odwzorowanie serii – okno z rankingiem, hipotezą i eksportem
+pdlg = blk.open_projection()
+assert pdlg is not None and pdlg.lib_crs
+pdlg.cmb_mode.setCurrentIndex(pdlg.cmb_mode.findData("helmert"))
+pdlg.run()
+assert pdlg.est is not None and pdlg.tbl.rowCount() == len(pdlg.est.candidates), pdlg.lbl_status.text()
+assert pdlg.est.unit == "m" and pdlg.est.series and "σ₀" in pdlg.txt.toPlainText()
+pdlg.cmb_proj.setCurrentIndex(pdlg.cmb_proj.findData("cassini"))
+pdlg.edits["lon0"].setText("19")
+n0 = len(pdlg.est.candidates)
+pdlg.run_hypothesis()
+assert len(pdlg.est.candidates) == n0 + 1 and "Hipoteza" in pdlg.lbl_status.text(), pdlg.lbl_status.text()
+csv_path = os.path.join(TMP, "seria.csv")
+pdlg.write_csv(csv_path)
+assert open(csv_path, encoding="utf-8-sig").readline().startswith("rank;key;name;sigma0_m")
+pdlg.close()
 # sortowanie: po RMSE rosnąco, dwuklik nadal wskazuje właściwy arkusz
 from qgis.PyQt.QtCore import Qt as _Qt
 t.sortItems(3, _Qt.SortOrder.AscendingOrder)

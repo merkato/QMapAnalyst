@@ -180,6 +180,24 @@ def test_brick_layout_wrong_grid_not_stitched():
     assert res.rmse < 12 and res.gap_stats()[1] < 1.0, (res.rmse, res.gap_stats())
 
 
+def test_free_sheet_not_stitched():
+    """Arkusz spoza cięcia arkuszowego (Brodowski, arkusz 24 – inna skala, pośredni): jego narożniki nie są
+    łączone, choć po wstępnym wpasowaniu leżą blisko narożników sąsiadów; podejrzane węzły są zgłaszane."""
+    sheets = _with_grid(make_sheets())
+    nodes = bk.corner_nodes(sheets)
+    assert any(i == 3 for owners in nodes.values() for i, _k in owners)
+    # arkusz 11 przesunięty o 20 % boku – jego narożniki nadal „blisko”, ale podejrzanie
+    s = sheets[3]
+    sheets[3] = bk.BlockSheet(3, "11", s.frame, s.src, s.dst + [0.2 * 10 * W, 0.0], grid=s.grid)
+    assert {3} & {i for a, b, _g in bk.suspect_corner_links(sheets) for i in (a, b)}
+    sheets[3].free = True
+    nodes = bk.corner_nodes(sheets)
+    assert not any(i == 3 for owners in nodes.values() for i, _k in owners)
+    assert not bk.suspect_corner_links(sheets)
+    res = bk.adjust(sheets, "affine", seam_weight=100)
+    assert res.sheet_rmse[3] < 15, res.sheet_rmse                         # arkusz wpasowany po swoich punktach
+
+
 def test_leave_out_matches_direct_solution():
     """Poprawka Woodbury’ego = wyrównanie od nowa bez punktów arkusza."""
     sheets = _with_grid(make_sheets())
@@ -200,6 +218,54 @@ def test_leave_out_matches_direct_solution():
             assert lo.params(removed) is None, removed                     # nieoznaczony w obu metodach
             continue
         assert np.allclose(lo.params(removed), np.concatenate(direct.params), atol=1e-6), removed
+
+
+def _compiled_series(foreign_col=None, seed=7):
+    """Seria 3×3 arkuszy; każdy skan z własną deformacją papieru (afiniczna ramki i treści). Kolumna foreign_col
+    zestawiona z innego źródła: skala treści +4 %, obrót +1,5°."""
+    rng = np.random.default_rng(seed)
+    cp = __import__(f"{PKG}.compilation", fromlist=["*"])
+    sheets = []
+    for r in range(3):
+        for c in range(3):
+            A = np.eye(2) + rng.normal(0, 0.006, (2, 2))           # papier i skan arkusza
+            t = rng.uniform(-30, 30, 2)
+            frame = np.array([(0, 0), (W, 0), (W, -H), (0, -H)]) @ A.T + t
+            nom = np.column_stack([rng.uniform(40, W - 40, 12), rng.uniform(-H + 40, -40, 12)])
+            src = nom @ A.T + t
+            dst = np.array([world(r, c, *p) for p in nom])
+            if c == foreign_col:
+                a = math.radians(1.5)
+                R = 1.04 * np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]])
+                piv = np.array(world(1, c, W / 2, -H / 2))
+                dst = (dst - piv) @ R.T + piv
+            dst += rng.normal(0, 5.0, dst.shape)
+            sh = bk.BlockSheet(len(sheets), f"{r}{c}", [tuple(q) for q in frame], src, dst, [""] * 12, [""] * 12)
+            sh.grid = (r, c)
+            sheets.append(sh)
+    return sheets, cp
+
+
+def test_paper_points_compilation_across_sheets():
+    sheets, cp = _compiled_series()
+    src, dst, si, pi = bk.paper_points(sheets)
+    assert src.shape == (108, 2) and si.max() == 8 and pi.max() == 11
+    res = cp.reconstruct(src, dst)
+    assert res.verdict in ("single", "weak", "paper"), (res.verdict, res.n_regions, res.spread())
+    sheets, cp = _compiled_series(foreign_col=2)
+    sheets[0].free = True                                            # arkusz „Bez zszycia” – pominięty
+    src, dst, si, pi = bk.paper_points(sheets)
+    assert len(src) == 96 and 0 not in si
+    res = cp.reconstruct(src, dst)
+    assert res.verdict == "sources", (res.verdict, res.n_regions, res.spread(), res.delta_criterion)
+    col = np.array([sheets[i].grid[1] for i in si])
+    lab = res.labels
+    foreign = {int(v) for v in lab[col == 2] if v >= 0}
+    native = {int(v) for v in lab[col < 2] if v >= 0}
+    assert foreign and not foreign & native, (foreign, native)
+    assert not bk.shared_cells(sheets)
+    sheets[1].grid = sheets[2].grid
+    assert bk.shared_cells(sheets) == [["01", "02"]], bk.shared_cells(sheets)
 
 
 if __name__ == "__main__":

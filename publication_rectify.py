@@ -45,6 +45,8 @@ class Plan:
     sheets: list = field(default_factory=list)     # SheetPlan w kolejności priorytetu (pierwszy – najważniejszy)
     block: bk.BlockResult = None
     unit_m: float = 1.0
+    gcp_pos: np.ndarray = None                     # położenia punktów po transformacji arkuszy (przed korekcją)
+    gcp_err: np.ndarray = None                     # ich reszty (jednostki układu)
 
     def overlaps(self):
         """Pary (i, j) arkuszy, których linie cięcia się nakładają (powierzchnia > 0)."""
@@ -132,7 +134,8 @@ def build_plan(sheets, method="tps", lam=None, stitch=STITCH_NODES, model="bilin
             owner += [i] * len(s.src)
     P, E, owner = np.vstack(P), np.vstack(E), np.array(owner)
     corr = rc.build_correction(P, E, method, lam=lam)
-    plan = Plan(stitch, "bilinear" if stitch == STITCH_NODES else model, corr, block=result, unit_m=unit_m)
+    plan = Plan(stitch, "bilinear" if stitch == STITCH_NODES else model, corr, block=result, unit_m=unit_m,
+                gcp_pos=P, gcp_err=E)
     for i in priority_order(sheets, priorities):
         s, base = sheets[i], bases[i]
         sp = SheetPlan(s, base, func=_compose(base, corr))

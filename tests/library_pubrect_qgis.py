@@ -99,13 +99,16 @@ rd.spin_res.setValue(10.0)
 rd.cmb_format.setCurrentIndex(rd.cmb_format.findData("gtiff_lzw"))
 n_before = len(project.mapLayers())
 rd.background = False
+rd.chk_uncert.setChecked(True)
 outs = rd.run()
 assert len(outs) == 4 and all(os.path.exists(p) for p in outs)
+assert os.path.exists(os.path.join(TMP, "wynik", "Testkarte_sigma.tif")), os.listdir(os.path.join(TMP, "wynik"))
+assert "Niepewność położenia" in rd.lbl_stats.text() or "uncertainty" in rd.lbl_stats.text().lower()
 vrt = os.path.join(TMP, "wynik", "Testkarte.vrt")
 ds = gdal.Open(vrt)
 assert ds is not None and ds.RasterCount == 4
 ds = None
-assert len(project.mapLayers()) == n_before + 1                 # mozaika VRT w grupie
+assert len(project.mapLayers()) == n_before + 2                 # mozaika VRT i niepewność σ w grupie
 group = project.layerTreeRoot().children()[0]
 assert group.name() == "Testkarte – rektyfikacja"
 with lb.Library.open(path) as lib:

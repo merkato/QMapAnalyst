@@ -98,6 +98,19 @@ def test_moran():
     assert p2 > 0.01
 
 
+def test_residual_variogram_random_vs_systematic():
+    rng = np.random.default_rng(2)
+    pts = rng.uniform(0, 10000, (150, 2))
+    r = math_engine.residual_variogram(pts, rng.normal(0, 5.0, (150, 2)))
+    assert r["kind"] == "random" and r["nugget_ratio"] > 0.75, r
+    assert abs(r["sill"] - 25.0) < 6.0, r["sill"]
+    # pole gładkie (np. blok przesunięty z obrotem) + mały szum – błąd systematyczny o zasięgu ~ kilka km
+    field = np.column_stack([np.sin(pts[:, 0] / 2500.0), np.cos(pts[:, 1] / 2500.0)]) * 20.0
+    r = math_engine.residual_variogram(pts, field + rng.normal(0, 1.0, (150, 2)))
+    assert r["kind"] == "systematic" and r["nugget_ratio"] < 0.2 and r["range"] > 1000, r
+    assert math_engine.residual_variogram(pts[:4], field[:4]) is None
+
+
 def _projected_map(key, params, n=40, noise_px=1.5, seed=5, lon=(14.5, 24.0), lat=(49.0, 54.8)):
     rng = np.random.default_rng(seed)
     ll = np.column_stack([rng.uniform(*lon, n), rng.uniform(*lat, n)])

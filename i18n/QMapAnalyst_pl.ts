@@ -300,6 +300,10 @@ Wielomianowa 2. stopnia – łagodne nieliniowe zniekształcenia (min. 6 punktó
         <translation>Skala mapy w środku obszaru punktów</translation>
     </message>
     <message>
+        <source>Odsetek losowań punktów ze zwracaniem (bootstrap), w których odwzorowanie wygrywa – stabilność rankingu</source>
+        <translation>Odsetek losowań punktów ze zwracaniem (bootstrap), w których odwzorowanie wygrywa – stabilność rankingu</translation>
+    </message>
+    <message>
         <source>auto</source>
         <translation>auto</translation>
     </message>
@@ -334,6 +338,14 @@ Wielomianowa 2. stopnia – łagodne nieliniowe zniekształcenia (min. 6 punktó
     <message>
         <source>Testuj hipotezę i rysuj siatkę</source>
         <translation>Testuj hipotezę i rysuj siatkę</translation>
+    </message>
+    <message>
+        <source>Sprawdź historyczne środki (obserwatoria)</source>
+        <translation>Sprawdź historyczne środki (obserwatoria)</translation>
+    </message>
+    <message>
+        <source>Ocena odwzorowań Cassiniego, Bonne'a, azymutalnych i innych ze środkiem w znanych obserwatoriach (Paryż, Berlin, Wrocław, Kraków, Królewiec…). Ustalony środek to mniej parametrów – AICc go premiuje, jeśli hipoteza jest trafna.</source>
+        <translation>Ocena odwzorowań Cassiniego, Bonne'a, azymutalnych i innych ze środkiem w znanych obserwatoriach (Paryż, Berlin, Wrocław, Kraków, Królewiec…). Ustalony środek to mniej parametrów – AICc go premiuje, jeśli hipoteza jest trafna.</translation>
     </message>
     <message>
         <source>Parametry</source>
@@ -410,6 +422,10 @@ Wielomianowa 2. stopnia – łagodne nieliniowe zniekształcenia (min. 6 punktó
     <message>
         <source>Kąty 2ω</source>
         <translation>Kąty 2ω</translation>
+    </message>
+    <message>
+        <source>Obszary</source>
+        <translation>Obszary</translation>
     </message>
     <message>
         <source>Mapa dawna (podgląd powyżej)</source>
@@ -528,6 +544,10 @@ Wielomianowa 2. stopnia – łagodne nieliniowe zniekształcenia (min. 6 punktó
         <translation>Wygenerowano wektory przesunięć na mapie dawnej.</translation>
     </message>
     <message>
+        <source>Obszary kompilacji</source>
+        <translation>Obszary kompilacji</translation>
+    </message>
+    <message>
         <source>Wygenerowano okręgi błędów na mapie dawnej.</source>
         <translation>Wygenerowano okręgi błędów na mapie dawnej.</translation>
     </message>
@@ -640,12 +660,20 @@ Wielomianowa 2. stopnia – łagodne nieliniowe zniekształcenia (min. 6 punktó
         <translation>Waga</translation>
     </message>
     <message>
+        <source>Bootstrap</source>
+        <translation>Bootstrap</translation>
+    </message>
+    <message>
         <source>Oczko:</source>
         <translation>Oczko:</translation>
     </message>
     <message>
         <source>Hipoteza {name}: σ₀ = {s} px, ΔAICc = {d}, miejsce w rankingu: {r}.</source>
         <translation>Hipoteza {name}: σ₀ = {s} px, ΔAICc = {d}, miejsce w rankingu: {r}.</translation>
+    </message>
+    <message>
+        <source>Ocena hipotez środka odwzorowania…</source>
+        <translation>Ocena hipotez środka odwzorowania…</translation>
     </message>
     <message>
         <source>Promień pewności:</source>
@@ -670,6 +698,10 @@ Wielomianowa 2. stopnia – łagodne nieliniowe zniekształcenia (min. 6 punktó
     <message>
         <source>Maksymalne zniekształcenie kąta 2ω z elipsy Tissota lokalnego odwzorowania</source>
         <translation>Maksymalne zniekształcenie kąta 2ω z elipsy Tissota lokalnego odwzorowania</translation>
+    </message>
+    <message>
+        <source>Punkty pokolorowane wg obszarów o jednolitej skali i obrocie (rekonstrukcja kompilacji mapy)</source>
+        <translation>Punkty pokolorowane wg obszarów o jednolitej skali i obrocie (rekonstrukcja kompilacji mapy)</translation>
     </message>
     <message>
         <source>Folder docelowy:</source>
@@ -776,6 +808,14 @@ Wielomianowa 2. stopnia – łagodne nieliniowe zniekształcenia (min. 6 punktó
         <translation>QMapAnalyst – Siatka (ekstrapolacja)</translation>
     </message>
     <message>
+        <source>Rekonstrukcja kompilacji wymaga co najmniej 8 aktywnych punktów.</source>
+        <translation>Rekonstrukcja kompilacji wymaga co najmniej 8 aktywnych punktów.</translation>
+    </message>
+    <message>
+        <source>niepasujące</source>
+        <translation>niepasujące</translation>
+    </message>
+    <message>
         <source>Obliczanie siatki układu odniesienia na mapie dawnej…</source>
         <translation>Obliczanie siatki układu odniesienia na mapie dawnej…</translation>
     </message>
@@ -872,6 +912,14 @@ Wielomianowa 2. stopnia – łagodne nieliniowe zniekształcenia (min. 6 punktó
         <translation>Źródło parametrów: {src} Zweryfikuj z opisem konkretnego arkusza.</translation>
     </message>
     <message>
+        <source>Dane nie rozróżniają historycznych środków – pasuje kilka obserwatoriów (szczegóły w raporcie).</source>
+        <translation>Dane nie rozróżniają historycznych środków – pasuje kilka obserwatoriów (szczegóły w raporcie).</translation>
+    </message>
+    <message>
+        <source>Żaden historyczny środek nie wyjaśnia danych lepiej niż swobodne dopasowanie.</source>
+        <translation>Żaden historyczny środek nie wyjaśnia danych lepiej niż swobodne dopasowanie.</translation>
+    </message>
+    <message>
         <source>Punkty z resztami</source>
         <translation>Punkty z resztami</translation>
     </message>
@@ -940,6 +988,10 @@ Nie – dopisz nowe punkty do istniejących.</translation>
         <translation>Siatka zniekształceń gotowa (odcinki w obszarze pewnym: {a}, ekstrapolowane: {b}).</translation>
     </message>
     <message>
+        <source>Obszary kompilacji: {n} – szczegóły w raporcie analizy.</source>
+        <translation>Obszary kompilacji: {n} – szczegóły w raporcie analizy.</translation>
+    </message>
+    <message>
         <source>Wygenerowano siatkę układu odniesienia (linie: {n}).</source>
         <translation>Wygenerowano siatkę układu odniesienia (linie: {n}).</translation>
     </message>
@@ -1000,6 +1052,10 @@ Nie – dopisz nowe punkty do istniejących.</translation>
         <translation>Swobodne dopasowanie: σ₀ = {s} px.</translation>
     </message>
     <message>
+        <source>Zgodna hipoteza środka: {c} – {p}. Wpisano ją do testu hipotezy.</source>
+        <translation>Zgodna hipoteza środka: {c} – {p}. Wpisano ją do testu hipotezy.</translation>
+    </message>
+    <message>
         <source>Nakładki ({n})</source>
         <translation>Nakładki ({n})</translation>
     </message>
@@ -1058,6 +1114,10 @@ Nie – dopisz nowe punkty do istniejących.</translation>
     <message>
         <source>Ta operacja wymaga co najmniej {k} aktywnych punktów (GCP).</source>
         <translation>Ta operacja wymaga co najmniej {k} aktywnych punktów (GCP).</translation>
+    </message>
+    <message>
+        <source>obszar {n}</source>
+        <translation>obszar {n}</translation>
     </message>
     <message>
         <source>Siatka {crs}</source>
@@ -1326,6 +1386,122 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Zasięg mapy: kliknij kolejny róg ramki ({n}/4)…</translation>
     </message>
     <message>
+        <source>Analiza kształtu siatki narysowanej na mapie</source>
+        <translation>Analiza kształtu siatki narysowanej na mapie</translation>
+    </message>
+    <message>
+        <source>Obrysuj na skanie kilka południków i równoleżników siatki geograficznej mapy. Kształt linii (proste, łuki, zbieżność) wskazuje klasę odwzorowania, a promienie łuków – równoleżnik standardowy.</source>
+        <translation>Obrysuj na skanie kilka południków i równoleżników siatki geograficznej mapy. Kształt linii (proste, łuki, zbieżność) wskazuje klasę odwzorowania, a promienie łuków – równoleżnik standardowy.</translation>
+    </message>
+    <message>
+        <source>Południk</source>
+        <translation>Południk</translation>
+    </message>
+    <message>
+        <source>Równoleżnik</source>
+        <translation>Równoleżnik</translation>
+    </message>
+    <message>
+        <source>wartość, np. 20° lub 52°30′ (opcjonalnie)</source>
+        <translation>wartość, np. 20° lub 52°30′ (opcjonalnie)</translation>
+    </message>
+    <message>
+        <source>Długość (południk) lub szerokość (równoleżnik) z opisu siatki na mapie. Bez wartości rozpoznawana jest tylko klasa odwzorowania.</source>
+        <translation>Długość (południk) lub szerokość (równoleżnik) z opisu siatki na mapie. Bez wartości rozpoznawana jest tylko klasa odwzorowania.</translation>
+    </message>
+    <message>
+        <source>Rysuj linię</source>
+        <translation>Rysuj linię</translation>
+    </message>
+    <message>
+        <source>Klikaj na skanie punkty wzdłuż linii siatki (co najmniej 4 na całej długości); prawy przycisk myszy kończy linię.</source>
+        <translation>Klikaj na skanie punkty wzdłuż linii siatki (co najmniej 4 na całej długości); prawy przycisk myszy kończy linię.</translation>
+    </message>
+    <message>
+        <source>Usuń ostatnią</source>
+        <translation>Usuń ostatnią</translation>
+    </message>
+    <message>
+        <source>Analizuj kształt siatki</source>
+        <translation>Analizuj kształt siatki</translation>
+    </message>
+    <message>
+        <source>Użyj jako hipotezy</source>
+        <translation>Użyj jako hipotezy</translation>
+    </message>
+    <message>
+        <source>Wpisuje pierwsze zgodne odwzorowanie i odczytane parametry do testu hipotezy</source>
+        <translation>Wpisuje pierwsze zgodne odwzorowanie i odczytane parametry do testu hipotezy</translation>
+    </message>
+    <message>
+        <source>Parametry z siatki wpisane do testu hipotezy – uzupełnij brakujące i uruchom test.</source>
+        <translation>Parametry z siatki wpisane do testu hipotezy – uzupełnij brakujące i uruchom test.</translation>
+    </message>
+    <message>
+        <source>Linia siatki: klikaj punkty wzdłuż linii na skanie, prawy przycisk – koniec linii.</source>
+        <translation>Linia siatki: klikaj punkty wzdłuż linii na skanie, prawy przycisk – koniec linii.</translation>
+    </message>
+    <message>
+        <source>Linia siatki wymaga co najmniej 2 punktów – pominięto.</source>
+        <translation>Linia siatki wymaga co najmniej 2 punktów – pominięto.</translation>
+    </message>
+    <message>
+        <source>Dodano linię siatki ({n} punktów).</source>
+        <translation>Dodano linię siatki ({n} punktów).</translation>
+    </message>
+    <message>
+        <source>Przy mniej niż 4 punktach nie da się sprawdzić krzywizny.</source>
+        <translation>Przy mniej niż 4 punktach nie da się sprawdzić krzywizny.</translation>
+    </message>
+    <message>
+        <source>Nie rozpoznano klasy odwzorowania – zobacz uwagi w raporcie.</source>
+        <translation>Nie rozpoznano klasy odwzorowania – zobacz uwagi w raporcie.</translation>
+    </message>
+    <message>
+        <source>Zgodne odwzorowania nie mają parametrów do testu hipotezy.</source>
+        <translation>Zgodne odwzorowania nie mają parametrów do testu hipotezy.</translation>
+    </message>
+    <message>
+        <source>Linie: {m} południków, {p} równoleżników.</source>
+        <translation>Linie: {m} południków, {p} równoleżników.</translation>
+    </message>
+    <message>
+        <source>walcowe</source>
+        <translation>walcowe</translation>
+    </message>
+    <message>
+        <source>trapezowe</source>
+        <translation>trapezowe</translation>
+    </message>
+    <message>
+        <source>pseudowalcowe</source>
+        <translation>pseudowalcowe</translation>
+    </message>
+    <message>
+        <source>stożkowe</source>
+        <translation>stożkowe</translation>
+    </message>
+    <message>
+        <source>Bonne'a</source>
+        <translation>Bonne'a</translation>
+    </message>
+    <message>
+        <source>wielostożkowe lub poprzeczne</source>
+        <translation>wielostożkowe lub poprzeczne</translation>
+    </message>
+    <message>
+        <source>Kształt siatki: {c}. Zgodne odwzorowania: {k}.</source>
+        <translation>Kształt siatki: {c}. Zgodne odwzorowania: {k}.</translation>
+    </message>
+    <message>
+        <source>Nie udało się zapisać linii siatki: {e}</source>
+        <translation>Nie udało się zapisać linii siatki: {e}</translation>
+    </message>
+    <message>
+        <source>Niepoprawny zapis kąta „{t}” – linia zapisana bez wartości.</source>
+        <translation>Niepoprawny zapis kąta „{t}” – linia zapisana bez wartości.</translation>
+    </message>
+    <message>
         <source>Helmert (4 parametry)</source>
         <translation>Helmert (4 parametry)</translation>
     </message>
@@ -1340,10 +1516,6 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
     <message>
         <source>Plate carrée (walcowe równoodległościowe)</source>
         <translation>Plate carrée (walcowe równoodległościowe)</translation>
-    </message>
-    <message>
-        <source>walcowe</source>
-        <translation>walcowe</translation>
     </message>
     <message>
         <source>XV–XVIII w.</source>
@@ -1410,10 +1582,6 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Sansona–Flamsteeda (sinusoidalne)</translation>
     </message>
     <message>
-        <source>pseudowalcowe</source>
-        <translation>pseudowalcowe</translation>
-    </message>
-    <message>
         <source>XVII–XVIII w.</source>
         <translation>XVII–XVIII w.</translation>
     </message>
@@ -1436,10 +1604,6 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
     <message>
         <source>Stożkowe równoodległościowe (De l'Isle'a)</source>
         <translation>Stożkowe równoodległościowe (De l'Isle'a)</translation>
-    </message>
-    <message>
-        <source>stożkowe</source>
-        <translation>stożkowe</translation>
     </message>
     <message>
         <source>Stożek prosty z dwoma równoleżnikami wiernymi (Ptolemeusz, J.-N. De l'Isle 1745) – mapy krajów i regionów, np. Rosji.</source>
@@ -1570,6 +1734,74 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Warszawa</translation>
     </message>
     <message>
+        <source>Paryż – Obserwatorium Paryskie</source>
+        <translation>Paryż – Obserwatorium Paryskie</translation>
+    </message>
+    <message>
+        <source>Greenwich – Obserwatorium Królewskie</source>
+        <translation>Greenwich – Obserwatorium Królewskie</translation>
+    </message>
+    <message>
+        <source>Berlin – obserwatorium (Encke, 1835)</source>
+        <translation>Berlin – obserwatorium (Encke, 1835)</translation>
+    </message>
+    <message>
+        <source>Rauenberg – punkt początkowy triangulacji pruskiej</source>
+        <translation>Rauenberg – punkt początkowy triangulacji pruskiej</translation>
+    </message>
+    <message>
+        <source>Wrocław – Wieża Matematyczna Uniwersytetu</source>
+        <translation>Wrocław – Wieża Matematyczna Uniwersytetu</translation>
+    </message>
+    <message>
+        <source>Praga – obserwatorium Klementinum</source>
+        <translation>Praga – obserwatorium Klementinum</translation>
+    </message>
+    <message>
+        <source>Wiedeń – obserwatorium uniwersyteckie</source>
+        <translation>Wiedeń – obserwatorium uniwersyteckie</translation>
+    </message>
+    <message>
+        <source>Kraków – obserwatorium UJ</source>
+        <translation>Kraków – obserwatorium UJ</translation>
+    </message>
+    <message>
+        <source>Warszawa – obserwatorium UW</source>
+        <translation>Warszawa – obserwatorium UW</translation>
+    </message>
+    <message>
+        <source>Królewiec – obserwatorium Bessela</source>
+        <translation>Królewiec – obserwatorium Bessela</translation>
+    </message>
+    <message>
+        <source>Wilno – obserwatorium uniwersyteckie</source>
+        <translation>Wilno – obserwatorium uniwersyteckie</translation>
+    </message>
+    <message>
+        <source>Pułkowo – obserwatorium</source>
+        <translation>Pułkowo – obserwatorium</translation>
+    </message>
+    <message>
+        <source>Kopenhaga – Rundetaarn</source>
+        <translation>Kopenhaga – Rundetaarn</translation>
+    </message>
+    <message>
+        <source>Wiedeń – katedra św. Szczepana (wieża południowa)</source>
+        <translation>Wiedeń – katedra św. Szczepana (wieża południowa)</translation>
+    </message>
+    <message>
+        <source>Lwów – kopiec Unii Lubelskiej</source>
+        <translation>Lwów – kopiec Unii Lubelskiej</translation>
+    </message>
+    <message>
+        <source>Budapeszt – Gellérthegy</source>
+        <translation>Budapeszt – Gellérthegy</translation>
+    </message>
+    <message>
+        <source>Sucha Góra (Trockenberg) – Bytom, Tarnowskie Góry</source>
+        <translation>Sucha Góra (Trockenberg) – Bytom, Tarnowskie Góry</translation>
+    </message>
+    <message>
         <source>Topograficzna Karta Królestwa Polskiego (1843)</source>
         <translation>Topograficzna Karta Królestwa Polskiego (1843)</translation>
     </message>
@@ -1618,8 +1850,16 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Punkty o dużych resztach względem najlepszego odwzorowania: {ids}. Błędy grube silnie zniekształcają parametry odwzorowania – sprawdź je w zakładce Analiza i rozważ wyłączenie przed ponowną estymacją.</translation>
     </message>
     <message>
-        <source>Słabo wyznaczone parametry najlepszego kandydata: {params} (błąd &gt; 10°). Prawdopodobnie nie mają wpływu na geometrię w tym zasięgu.</source>
-        <translation>Słabo wyznaczone parametry najlepszego kandydata: {params} (błąd &gt; 10°). Prawdopodobnie nie mają wpływu na geometrię w tym zasięgu.</translation>
+        <source>Słabo wyznaczone parametry najlepszego kandydata: {params} (błąd &gt; 10° albo przedział ufności bez granicy). Prawdopodobnie nie mają wpływu na geometrię w tym zasięgu.</source>
+        <translation>Słabo wyznaczone parametry najlepszego kandydata: {params} (błąd &gt; 10° albo przedział ufności bez granicy). Prawdopodobnie nie mają wpływu na geometrię w tym zasięgu.</translation>
+    </message>
+    <message>
+        <source>Ranking niestabilny: w {n} losowaniach punktów (bootstrap) najlepsze odwzorowanie wygrywa tylko w {pct}% przypadków. Często wygrywają też: {names}.</source>
+        <translation>Ranking niestabilny: w {n} losowaniach punktów (bootstrap) najlepsze odwzorowanie wygrywa tylko w {pct}% przypadków. Często wygrywają też: {names}.</translation>
+    </message>
+    <message>
+        <source>Najlepsze odwzorowanie ma drugie, prawie równie dobre rozwiązanie ({alt}, ΔAICc = {d}) – parametry siatki nie są jednoznaczne.</source>
+        <translation>Najlepsze odwzorowanie ma drugie, prawie równie dobre rozwiązanie ({alt}, ΔAICc = {d}) – parametry siatki nie są jednoznaczne.</translation>
     </message>
     <message>
         <source>Mała liczba punktów (&lt; 15) – parametry odwzorowania mogą być słabo wyznaczone.</source>
@@ -1680,6 +1920,58 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
 <context>
     <name>QMapAnalystReport</name>
     <message>
+        <source>Błąd częściowo losowy, częściowo skorelowany przestrzennie.</source>
+        <translation>Błąd częściowo losowy, częściowo skorelowany przestrzennie.</translation>
+    </message>
+    <message>
+        <source>Obszary różnią się wyraźnie skalą lub obrotem – mapa zestawiona prawdopodobnie z różnych źródeł lub zdjęć.</source>
+        <translation>Obszary różnią się wyraźnie skalą lub obrotem – mapa zestawiona prawdopodobnie z różnych źródeł lub zdjęć.</translation>
+    </message>
+    <message>
+        <source>Błąd głównie losowy (duży efekt samorodka) – typowy dla szkicu ze stolika i odczytu położeń; model wyższego rzędu niewiele da.</source>
+        <translation>Błąd głównie losowy (duży efekt samorodka) – typowy dla szkicu ze stolika i odczytu położeń; model wyższego rzędu niewiele da.</translation>
+    </message>
+    <message>
+        <source>Błąd skorelowany przestrzennie – sąsiednie punkty przesunięte podobnie (zniekształcone bloki, różne źródła kompilacji, deformacja papieru). Korekcja lokalna (TPS) i rekonstrukcja kompilacji mają sens; zasięg wskazuje wielkość takich bloków.</source>
+        <translation>Błąd skorelowany przestrzennie – sąsiednie punkty przesunięte podobnie (zniekształcone bloki, różne źródła kompilacji, deformacja papieru). Korekcja lokalna (TPS) i rekonstrukcja kompilacji mają sens; zasięg wskazuje wielkość takich bloków.</translation>
+    </message>
+    <message>
+        <source>Parametry ustalone – dopasowano tylko transformacje arkuszy do wspólnej siatki odwzorowania.</source>
+        <translation>Parametry ustalone – dopasowano tylko transformacje arkuszy do wspólnej siatki odwzorowania.</translation>
+    </message>
+    <message>
+        <source>Parametry ustalone – dopasowano tylko położenie, skalę i obrót siatki względem skanu. Porównaj siatkę hipotezy z podziałką ramki mapy.</source>
+        <translation>Parametry ustalone – dopasowano tylko położenie, skalę i obrót siatki względem skanu. Porównaj siatkę hipotezy z podziałką ramki mapy.</translation>
+    </message>
+    <message>
+        <source>nierozpoznany układ linii</source>
+        <translation>nierozpoznany układ linii</translation>
+    </message>
+    <message>
+        <source>Narysuj linie obu rodzin – południki i równoleżniki.</source>
+        <translation>Narysuj linie obu rodzin – południki i równoleżniki.</translation>
+    </message>
+    <message>
+        <source>Żadnej linii nie da się sprawdzić pod kątem krzywizny – wskaż co najmniej 4 punkty na linii, rozłożone na całej jej długości.</source>
+        <translation>Żadnej linii nie da się sprawdzić pod kątem krzywizny – wskaż co najmniej 4 punkty na linii, rozłożone na całej jej długości.</translation>
+    </message>
+    <message>
+        <source>Układ linii nie pasuje do żadnej klasy odwzorowań – sprawdź oznaczenia linii lub dodaj dłuższe linie.</source>
+        <translation>Układ linii nie pasuje do żadnej klasy odwzorowań – sprawdź oznaczenia linii lub dodaj dłuższe linie.</translation>
+    </message>
+    <message>
+        <source>Mapa geometrycznie jednolita – jedna transformacja wyjaśnia wszystkie punkty w granicach szumu.</source>
+        <translation>Mapa geometrycznie jednolita – jedna transformacja wyjaśnia wszystkie punkty w granicach szumu.</translation>
+    </message>
+    <message>
+        <source>Podział na obszary słabo uzasadniony – różnice mogą wynikać z rozkładu punktów.</source>
+        <translation>Podział na obszary słabo uzasadniony – różnice mogą wynikać z rozkładu punktów.</translation>
+    </message>
+    <message>
+        <source>Obszary różnią się skalą i obrotem w granicach deformacji papieru i skanu (&lt; 1,5 %, &lt; 0,75°) – raczej lokalne zniekształcenia niż różne źródła.</source>
+        <translation>Obszary różnią się skalą i obrotem w granicach deformacji papieru i skanu (&lt; 1,5 %, &lt; 0,75°) – raczej lokalne zniekształcenia niż różne źródła.</translation>
+    </message>
+    <message>
         <source>niska dokładność graficzna</source>
         <translation>niska dokładność graficzna</translation>
     </message>
@@ -1736,6 +2028,26 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Anizotropia skali a/b średnia / maks.</translation>
     </message>
     <message>
+        <source>Efekt samorodka c₀ / próg c₀ + c₁</source>
+        <translation>Efekt samorodka c₀ / próg c₀ + c₁</translation>
+    </message>
+    <message>
+        <source>Udział samorodka</source>
+        <translation>Udział samorodka</translation>
+    </message>
+    <message>
+        <source>Zasięg praktyczny</source>
+        <translation>Zasięg praktyczny</translation>
+    </message>
+    <message>
+        <source>Mediana odległości do najbliższego punktu</source>
+        <translation>Mediana odległości do najbliższego punktu</translation>
+    </message>
+    <message>
+        <source>Seria</source>
+        <translation>Seria</translation>
+    </message>
+    <message>
         <source>Zasięg punktów</source>
         <translation>Zasięg punktów</translation>
     </message>
@@ -1744,16 +2056,28 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Dopasowanie</translation>
     </message>
     <message>
-        <source>Błąd średni σ₀</source>
-        <translation>Błąd średni σ₀</translation>
-    </message>
-    <message>
-        <source>Skala w środku obszaru punktów</source>
-        <translation>Skala w środku obszaru punktów</translation>
-    </message>
-    <message>
         <source>Hipoteza wyraźnie gorsza od najlepszego modelu (ΔAICc ≥ 10).</source>
         <translation>Hipoteza wyraźnie gorsza od najlepszego modelu (ΔAICc ≥ 10).</translation>
+    </message>
+    <message>
+        <source>{n} linii: {lay} (zakrzywionych {c} z {t} testowalnych)</source>
+        <translation>{n} linii: {lay} (zakrzywionych {c} z {t} testowalnych)</translation>
+    </message>
+    <message>
+        <source>Klasa odwzorowania</source>
+        <translation>Klasa odwzorowania</translation>
+    </message>
+    <message>
+        <source>Równoleżniki</source>
+        <translation>Równoleżniki</translation>
+    </message>
+    <message>
+        <source>Południki</source>
+        <translation>Południki</translation>
+    </message>
+    <message>
+        <source>Dokładność rysunku linii σ</source>
+        <translation>Dokładność rysunku linii σ</translation>
     </message>
     <message>
         <source>wysoka dokładność graficzna</source>
@@ -1840,6 +2164,10 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Autokorelacja przestrzenna reszt (Moran I)</translation>
     </message>
     <message>
+        <source>Wariogram reszt</source>
+        <translation>Wariogram reszt</translation>
+    </message>
+    <message>
         <source>Aktywne punkty</source>
         <translation>Aktywne punkty</translation>
     </message>
@@ -1860,20 +2188,24 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Helmerta (przez podobieństwo)</translation>
     </message>
     <message>
-        <source>Odwzorowanie</source>
-        <translation>Odwzorowanie</translation>
+        <source>Bootstrap</source>
+        <translation>Bootstrap</translation>
     </message>
     <message>
-        <source>waga</source>
-        <translation>waga</translation>
+        <source>Błąd średni σ₀</source>
+        <translation>Błąd średni σ₀</translation>
     </message>
     <message>
-        <source>skala</source>
-        <translation>skala</translation>
+        <source>RMSE punktów dopasowania</source>
+        <translation>RMSE punktów dopasowania</translation>
     </message>
     <message>
-        <source>waga Akaike</source>
-        <translation>waga Akaike</translation>
+        <source>Skala w środku obszaru punktów</source>
+        <translation>Skala w środku obszaru punktów</translation>
+    </message>
+    <message>
+        <source>Zwycięstwa w bootstrapie</source>
+        <translation>Zwycięstwa w bootstrapie</translation>
     </message>
     <message>
         <source>Obrót siatki względem skanu</source>
@@ -1882,6 +2214,14 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
     <message>
         <source>Parametry odwzorowania</source>
         <translation>Parametry odwzorowania</translation>
+    </message>
+    <message>
+        <source>RMSE arkuszy</source>
+        <translation>RMSE arkuszy</translation>
+    </message>
+    <message>
+        <source>Arkusz</source>
+        <translation>Arkusz</translation>
     </message>
     <message>
         <source>σ₀ swobodnego dopasowania tego odwzorowania</source>
@@ -1896,12 +2236,116 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Ocena hipotezy</translation>
     </message>
     <message>
-        <source>Parametry ustalone – dopasowano tylko położenie, skalę i obrót siatki względem skanu. Porównaj siatkę hipotezy z podziałką ramki mapy.</source>
-        <translation>Parametry ustalone – dopasowano tylko położenie, skalę i obrót siatki względem skanu. Porównaj siatkę hipotezy z podziałką ramki mapy.</translation>
-    </message>
-    <message>
         <source>Obliczenia na sferze; współrzędne geograficzne punktów wyznaczone z układu odniesienia projektu.</source>
         <translation>Obliczenia na sferze; współrzędne geograficzne punktów wyznaczone z układu odniesienia projektu.</translation>
+    </message>
+    <message>
+        <source>walcowe – południki i równoleżniki to proste równoległe</source>
+        <translation>walcowe – południki i równoleżniki to proste równoległe</translation>
+    </message>
+    <message>
+        <source>trapezowe – równoleżniki proste równoległe, południki zbieżne</source>
+        <translation>trapezowe – równoleżniki proste równoległe, południki zbieżne</translation>
+    </message>
+    <message>
+        <source>pseudowalcowe – równoleżniki proste równoległe, południki zakrzywione</source>
+        <translation>pseudowalcowe – równoleżniki proste równoległe, południki zakrzywione</translation>
+    </message>
+    <message>
+        <source>stożkowe – równoleżniki to łuki współśrodkowe, południki proste zbieżne w ich środku</source>
+        <translation>stożkowe – równoleżniki to łuki współśrodkowe, południki proste zbieżne w ich środku</translation>
+    </message>
+    <message>
+        <source>Bonne'a (pseudostożkowe) – równoleżniki to łuki współśrodkowe, południki zakrzywione</source>
+        <translation>Bonne'a (pseudostożkowe) – równoleżniki to łuki współśrodkowe, południki zakrzywione</translation>
+    </message>
+    <message>
+        <source>wielostożkowe lub poprzeczne – równoleżniki to łuki niewspółśrodkowe</source>
+        <translation>wielostożkowe lub poprzeczne – równoleżniki to łuki niewspółśrodkowe</translation>
+    </message>
+    <message>
+        <source>Wierzchołek południków nie pokrywa się ze środkiem łuków równoleżników ({p} % promienia) – możliwe odwzorowanie pseudostożkowe lub niedokładny rysunek.</source>
+        <translation>Wierzchołek południków nie pokrywa się ze środkiem łuków równoleżników ({p} % promienia) – możliwe odwzorowanie pseudostożkowe lub niedokładny rysunek.</translation>
+    </message>
+    <message>
+        <source>Mały zasięg siatki ({e}°) – krzywizna linii może być niewidoczna; klasyfikacja jako proste jest niepewna.</source>
+        <translation>Mały zasięg siatki ({e}°) – krzywizna linii może być niewidoczna; klasyfikacja jako proste jest niepewna.</translation>
+    </message>
+    <message>
+        <source>równe (walcowe równoodległościowe)</source>
+        <translation>równe (walcowe równoodległościowe)</translation>
+    </message>
+    <message>
+        <source>rosnące ku biegunom (Mercator)</source>
+        <translation>rosnące ku biegunom (Mercator)</translation>
+    </message>
+    <message>
+        <source>malejące ku biegunom (walcowe równopolowe)</source>
+        <translation>malejące ku biegunom (walcowe równopolowe)</translation>
+    </message>
+    <message>
+        <source>Równoleżnik standardowy φ₁</source>
+        <translation>Równoleżnik standardowy φ₁</translation>
+    </message>
+    <message>
+        <source>Drugi równoleżnik standardowy φ₂</source>
+        <translation>Drugi równoleżnik standardowy φ₂</translation>
+    </message>
+    <message>
+        <source>Stała stożka n</source>
+        <translation>Stała stożka n</translation>
+    </message>
+    <message>
+        <source>Równoleżnik styczności (stożek styczny)</source>
+        <translation>Równoleżnik styczności (stożek styczny)</translation>
+    </message>
+    <message>
+        <source>Odstępy równoleżników</source>
+        <translation>Odstępy równoleżników</translation>
+    </message>
+    <message>
+        <source>Stosunek boków oczka (Δx/Δy)</source>
+        <translation>Stosunek boków oczka (Δx/Δy)</translation>
+    </message>
+    <message>
+        <source>Południk osiowy (prosty)</source>
+        <translation>Południk osiowy (prosty)</translation>
+    </message>
+    <message>
+        <source>Kształt siatki narysowanej na mapie</source>
+        <translation>Kształt siatki narysowanej na mapie</translation>
+    </message>
+    <message>
+        <source>Odwzorowania zgodne z kształtem</source>
+        <translation>Odwzorowania zgodne z kształtem</translation>
+    </message>
+    <message>
+        <source>Kształt linii badany testem χ² (poziom 0,999): prosta vs łuk okręgu, wspólny kierunek, wspólny wierzchołek, wspólny środek łuków. Parametry z promieni łuków i kątów między południkami – wymagają oznaczenia wartości linii (stopnie).</source>
+        <translation>Kształt linii badany testem χ² (poziom 0,999): prosta vs łuk okręgu, wspólny kierunek, wspólny wierzchołek, wspólny środek łuków. Parametry z promieni łuków i kątów między południkami – wymagają oznaczenia wartości linii (stopnie).</translation>
+    </message>
+    <message>
+        <source>Hipotezy środka odwzorowania (obserwatoria i punkty początkowe)</source>
+        <translation>Hipotezy środka odwzorowania (obserwatoria i punkty początkowe)</translation>
+    </message>
+    <message>
+        <source>Środek</source>
+        <translation>Środek</translation>
+    </message>
+    <message>
+        <source>Odwzorowanie</source>
+        <translation>Odwzorowanie</translation>
+    </message>
+    <message>
+        <source>Δ wzgl. swobodnego</source>
+        <translation>Δ wzgl. swobodnego</translation>
+    </message>
+    <message>
+        <source>ΔAICc – względem najlepszego odwzorowania rankingu; Δ wzgl. swobodnego &lt; 0 – ustalony środek wyjaśnia dane równie dobrze mniejszą liczbą parametrów. Dla każdego środka pokazano najlepiej pasujące odwzorowanie. Współrzędne obserwatoriów przybliżone (±1′).</source>
+        <translation>ΔAICc – względem najlepszego odwzorowania rankingu; Δ wzgl. swobodnego &lt; 0 – ustalony środek wyjaśnia dane równie dobrze mniejszą liczbą parametrów. Dla każdego środka pokazano najlepiej pasujące odwzorowanie. Współrzędne obserwatoriów przybliżone (±1′).</translation>
+    </message>
+    <message>
+        <source>Sąsiednie (triangulacja Delaunaya) obszary łączone kolejno wg najmniejszego przyrostu sumy kwadratów reszt Helmerta; liczba obszarów z kryterium BIC przy szumie oszacowanym z dopasowań lokalnych. Skala i obrót względem jednej transformacji dla całej mapy.</source>
+        <translation>Sąsiednie (triangulacja Delaunaya) obszary łączone kolejno wg najmniejszego przyrostu sumy kwadratów reszt Helmerta; liczba obszarów z kryterium BIC przy szumie oszacowanym z dopasowań lokalnych. Skala i obrót względem jednej transformacji dla całej mapy.</translation>
     </message>
     <message>
         <source>Dane wejściowe</source>
@@ -1964,6 +2408,14 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Brak istotnej autokorelacji – reszty mają charakter losowy.</translation>
     </message>
     <message>
+        <source>jako odchylenie na składową</source>
+        <translation>jako odchylenie na składową</translation>
+    </message>
+    <message>
+        <source>{n} arkuszy, warunki zszycia narożników: {seams}, punkty wiążące: {ties}, waga zszycia w = {w}</source>
+        <translation>{n} arkuszy, warunki zszycia narożników: {seams}, punkty wiążące: {ties}, waga zszycia w = {w}</translation>
+    </message>
+    <message>
         <source>Nie udało się dopasować żadnego odwzorowania.</source>
         <translation>Nie udało się dopasować żadnego odwzorowania.</translation>
     </message>
@@ -1972,12 +2424,32 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Najlepiej dopasowane</translation>
     </message>
     <message>
+        <source>waga Akaike</source>
+        <translation>waga Akaike</translation>
+    </message>
+    <message>
         <source>Kolejność w rankingu nie przesądza o odwzorowaniu. Proste odwzorowania bez dopasowywanych parametrów wygrywają, gdy dane nie wnoszą dodatkowej informacji. Porównaj siatkę geograficzną kandydatów z siatką (lub ramką z podziałką) narysowaną na mapie.</source>
         <translation>Kolejność w rankingu nie przesądza o odwzorowaniu. Proste odwzorowania bez dopasowywanych parametrów wygrywają, gdy dane nie wnoszą dodatkowej informacji. Porównaj siatkę geograficzną kandydatów z siatką (lub ramką z podziałką) narysowaną na mapie.</translation>
     </message>
     <message>
+        <source>profil</source>
+        <translation>profil</translation>
+    </message>
+    <message>
+        <source>bootstrap</source>
+        <translation>bootstrap</translation>
+    </message>
+    <message>
         <source>ustalony</source>
         <translation>ustalony</translation>
+    </message>
+    <message>
+        <source>Przedział z profilu wiarygodności: wartości parametru, przy których dopasowanie (z pozostałymi parametrami dobranymi na nowo) nie jest istotnie gorsze od najlepszego. Uwzględnia nieliniowość, więc bywa niesymetryczny; „≤”/„≥” – brak granicy w zakresie przeszukiwania, parametr praktycznie niewyznaczony. Przedział z bootstrapu: rozrzut parametru przy losowaniu punktów ze zwracaniem.</source>
+        <translation>Przedział z profilu wiarygodności: wartości parametru, przy których dopasowanie (z pozostałymi parametrami dobranymi na nowo) nie jest istotnie gorsze od najlepszego. Uwzględnia nieliniowość, więc bywa niesymetryczny; „≤”/„≥” – brak granicy w zakresie przeszukiwania, parametr praktycznie niewyznaczony. Przedział z bootstrapu: rozrzut parametru przy losowaniu punktów ze zwracaniem.</translation>
+    </message>
+    <message>
+        <source>Inne, prawie równie dobre rozwiązanie</source>
+        <translation>Inne, prawie równie dobre rozwiązanie</translation>
     </message>
     <message>
         <source>λ₀ względem historycznych południków zerowych</source>
@@ -1996,6 +2468,94 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Parametry swobodnego dopasowania</translation>
     </message>
     <message>
+        <source>Seria: jedna siatka odwzorowania dla wszystkich arkuszy, każdy arkusz z własną transformacją, sąsiednie arkusze związane wspólnymi narożnikami ramek i punktami wiążącymi. Reszty w metrach w terenie.</source>
+        <translation>Seria: jedna siatka odwzorowania dla wszystkich arkuszy, każdy arkusz z własną transformacją, sąsiednie arkusze związane wspólnymi narożnikami ramek i punktami wiążącymi. Reszty w metrach w terenie.</translation>
+    </message>
+    <message>
+        <source>proste równoległe</source>
+        <translation>proste równoległe</translation>
+    </message>
+    <message>
+        <source>proste zbieżne</source>
+        <translation>proste zbieżne</translation>
+    </message>
+    <message>
+        <source>proste o nieregularnym układzie</source>
+        <translation>proste o nieregularnym układzie</translation>
+    </message>
+    <message>
+        <source>jedna prosta</source>
+        <translation>jedna prosta</translation>
+    </message>
+    <message>
+        <source>łuki współśrodkowe</source>
+        <translation>łuki współśrodkowe</translation>
+    </message>
+    <message>
+        <source>łuki niewspółśrodkowe</source>
+        <translation>łuki niewspółśrodkowe</translation>
+    </message>
+    <message>
+        <source>jeden łuk</source>
+        <translation>jeden łuk</translation>
+    </message>
+    <message>
+        <source>równe – odwzorowanie równoodległościowe wzdłuż południków</source>
+        <translation>równe – odwzorowanie równoodległościowe wzdłuż południków</translation>
+    </message>
+    <message>
+        <source>nierówne – stożek wiernokątny lub równopolowy</source>
+        <translation>nierówne – stożek wiernokątny lub równopolowy</translation>
+    </message>
+    <message>
+        <source>Brak odwzorowań, dla których środek ustala parametry.</source>
+        <translation>Brak odwzorowań, dla których środek ustala parametry.</translation>
+    </message>
+    <message>
+        <source>Rekonstrukcja kompilacji – obszary o jednolitej geometrii</source>
+        <translation>Rekonstrukcja kompilacji – obszary o jednolitej geometrii</translation>
+    </message>
+    <message>
+        <source>Za mało punktów (potrzeba co najmniej 8).</source>
+        <translation>Za mało punktów (potrzeba co najmniej 8).</translation>
+    </message>
+    <message>
+        <source>Liczba obszarów</source>
+        <translation>Liczba obszarów</translation>
+    </message>
+    <message>
+        <source>Szum (z dopasowań lokalnych)</source>
+        <translation>Szum (z dopasowań lokalnych)</translation>
+    </message>
+    <message>
+        <source>RMSE jednej transformacji</source>
+        <translation>RMSE jednej transformacji</translation>
+    </message>
+    <message>
+        <source>Rozrzut skali / obrotu obszarów</source>
+        <translation>Rozrzut skali / obrotu obszarów</translation>
+    </message>
+    <message>
+        <source>Przewaga podziału (kryterium BIC)</source>
+        <translation>Przewaga podziału (kryterium BIC)</translation>
+    </message>
+    <message>
+        <source>Obszar</source>
+        <translation>Obszar</translation>
+    </message>
+    <message>
+        <source>Punkty</source>
+        <translation>Punkty</translation>
+    </message>
+    <message>
+        <source>Skala</source>
+        <translation>Skala</translation>
+    </message>
+    <message>
+        <source>Obrót</source>
+        <translation>Obrót</translation>
+    </message>
+    <message>
         <source>parametry liczone w centroidzie punktów</source>
         <translation>parametry liczone w centroidzie punktów</translation>
     </message>
@@ -2004,12 +2564,40 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Wynik nierozstrzygnięty – odwzorowania równorzędne (ΔAICc &lt; 2)</translation>
     </message>
     <message>
+        <source>{n} losowań punktów ze zwracaniem</source>
+        <translation>{n} losowań punktów ze zwracaniem</translation>
+    </message>
+    <message>
         <source>(hipoteza)</source>
         <translation>(hipoteza)</translation>
     </message>
     <message>
         <source>Skala główna odwzorowania</source>
         <translation>Skala główna odwzorowania</translation>
+    </message>
+    <message>
+        <source>Kilka środków pasuje równie dobrze – dane nie rozróżniają obserwatoriów (zbyt mały zasięg lub zbyt mało punktów). Ustalony środek wygrywa tu samą mniejszą liczbą parametrów; nie jest to dowód na konkretne obserwatorium.</source>
+        <translation>Kilka środków pasuje równie dobrze – dane nie rozróżniają obserwatoriów (zbyt mały zasięg lub zbyt mało punktów). Ustalony środek wygrywa tu samą mniejszą liczbą parametrów; nie jest to dowód na konkretne obserwatorium.</translation>
+    </message>
+    <message>
+        <source>Żaden historyczny środek nie wyjaśnia danych lepiej niż swobodne dopasowanie – środek mógł być inny lub odwzorowanie nie ma środka w obserwatorium.</source>
+        <translation>Żaden historyczny środek nie wyjaśnia danych lepiej niż swobodne dopasowanie – środek mógł być inny lub odwzorowanie nie ma środka w obserwatorium.</translation>
+    </message>
+    <message>
+        <source>waga</source>
+        <translation>waga</translation>
+    </message>
+    <message>
+        <source>skala</source>
+        <translation>skala</translation>
+    </message>
+    <message>
+        <source>Hipoteza „{c}” ({p}) jest zgodna z danymi, prostsza od swobodnego dopasowania i wyraźnie lepsza od innych obserwatoriów.</source>
+        <translation>Hipoteza „{c}” ({p}) jest zgodna z danymi, prostsza od swobodnego dopasowania i wyraźnie lepsza od innych obserwatoriów.</translation>
+    </message>
+    <message>
+        <source>Punkty niepasujące do żadnego obszaru: {n} – sprawdź je (pomyłki identyfikacji lub obiekty z innego źródła).</source>
+        <translation>Punkty niepasujące do żadnego obszaru: {n} – sprawdź je (pomyłki identyfikacji lub obiekty z innego źródła).</translation>
     </message>
     <message>
         <source>Helmert (4 parametry)</source>
@@ -2256,6 +2844,74 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Warszawa</translation>
     </message>
     <message>
+        <source>Paryż – Obserwatorium Paryskie</source>
+        <translation>Paryż – Obserwatorium Paryskie</translation>
+    </message>
+    <message>
+        <source>Greenwich – Obserwatorium Królewskie</source>
+        <translation>Greenwich – Obserwatorium Królewskie</translation>
+    </message>
+    <message>
+        <source>Berlin – obserwatorium (Encke, 1835)</source>
+        <translation>Berlin – obserwatorium (Encke, 1835)</translation>
+    </message>
+    <message>
+        <source>Rauenberg – punkt początkowy triangulacji pruskiej</source>
+        <translation>Rauenberg – punkt początkowy triangulacji pruskiej</translation>
+    </message>
+    <message>
+        <source>Wrocław – Wieża Matematyczna Uniwersytetu</source>
+        <translation>Wrocław – Wieża Matematyczna Uniwersytetu</translation>
+    </message>
+    <message>
+        <source>Praga – obserwatorium Klementinum</source>
+        <translation>Praga – obserwatorium Klementinum</translation>
+    </message>
+    <message>
+        <source>Wiedeń – obserwatorium uniwersyteckie</source>
+        <translation>Wiedeń – obserwatorium uniwersyteckie</translation>
+    </message>
+    <message>
+        <source>Kraków – obserwatorium UJ</source>
+        <translation>Kraków – obserwatorium UJ</translation>
+    </message>
+    <message>
+        <source>Warszawa – obserwatorium UW</source>
+        <translation>Warszawa – obserwatorium UW</translation>
+    </message>
+    <message>
+        <source>Królewiec – obserwatorium Bessela</source>
+        <translation>Królewiec – obserwatorium Bessela</translation>
+    </message>
+    <message>
+        <source>Wilno – obserwatorium uniwersyteckie</source>
+        <translation>Wilno – obserwatorium uniwersyteckie</translation>
+    </message>
+    <message>
+        <source>Pułkowo – obserwatorium</source>
+        <translation>Pułkowo – obserwatorium</translation>
+    </message>
+    <message>
+        <source>Kopenhaga – Rundetaarn</source>
+        <translation>Kopenhaga – Rundetaarn</translation>
+    </message>
+    <message>
+        <source>Wiedeń – katedra św. Szczepana (wieża południowa)</source>
+        <translation>Wiedeń – katedra św. Szczepana (wieża południowa)</translation>
+    </message>
+    <message>
+        <source>Lwów – kopiec Unii Lubelskiej</source>
+        <translation>Lwów – kopiec Unii Lubelskiej</translation>
+    </message>
+    <message>
+        <source>Budapeszt – Gellérthegy</source>
+        <translation>Budapeszt – Gellérthegy</translation>
+    </message>
+    <message>
+        <source>Sucha Góra (Trockenberg) – Bytom, Tarnowskie Góry</source>
+        <translation>Sucha Góra (Trockenberg) – Bytom, Tarnowskie Góry</translation>
+    </message>
+    <message>
         <source>Topograficzna Karta Królestwa Polskiego (1843)</source>
         <translation>Topograficzna Karta Królestwa Polskiego (1843)</translation>
     </message>
@@ -2304,8 +2960,16 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Punkty o dużych resztach względem najlepszego odwzorowania: {ids}. Błędy grube silnie zniekształcają parametry odwzorowania – sprawdź je w zakładce Analiza i rozważ wyłączenie przed ponowną estymacją.</translation>
     </message>
     <message>
-        <source>Słabo wyznaczone parametry najlepszego kandydata: {params} (błąd &gt; 10°). Prawdopodobnie nie mają wpływu na geometrię w tym zasięgu.</source>
-        <translation>Słabo wyznaczone parametry najlepszego kandydata: {params} (błąd &gt; 10°). Prawdopodobnie nie mają wpływu na geometrię w tym zasięgu.</translation>
+        <source>Słabo wyznaczone parametry najlepszego kandydata: {params} (błąd &gt; 10° albo przedział ufności bez granicy). Prawdopodobnie nie mają wpływu na geometrię w tym zasięgu.</source>
+        <translation>Słabo wyznaczone parametry najlepszego kandydata: {params} (błąd &gt; 10° albo przedział ufności bez granicy). Prawdopodobnie nie mają wpływu na geometrię w tym zasięgu.</translation>
+    </message>
+    <message>
+        <source>Ranking niestabilny: w {n} losowaniach punktów (bootstrap) najlepsze odwzorowanie wygrywa tylko w {pct}% przypadków. Często wygrywają też: {names}.</source>
+        <translation>Ranking niestabilny: w {n} losowaniach punktów (bootstrap) najlepsze odwzorowanie wygrywa tylko w {pct}% przypadków. Często wygrywają też: {names}.</translation>
+    </message>
+    <message>
+        <source>Najlepsze odwzorowanie ma drugie, prawie równie dobre rozwiązanie ({alt}, ΔAICc = {d}) – parametry siatki nie są jednoznaczne.</source>
+        <translation>Najlepsze odwzorowanie ma drugie, prawie równie dobre rozwiązanie ({alt}, ΔAICc = {d}) – parametry siatki nie są jednoznaczne.</translation>
     </message>
     <message>
         <source>Mała liczba punktów (&lt; 15) – parametry odwzorowania mogą być słabo wyznaczone.</source>
@@ -3673,6 +4337,22 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Zapisz w bibliotece położenie arkuszy w siatce (wiersz, kolumna) – wykryte po wpasowaniu albo poprawione w kolumnie „Siatka”</translation>
     </message>
     <message>
+        <source>Obszary kompilacji</source>
+        <translation>Obszary kompilacji</translation>
+    </message>
+    <message>
+        <source>Punkty dopasowania wszystkich arkuszy pokolorowane wg obszarów o jednolitej skali i obrocie w nominalnym układzie ramek (deformacja papieru arkuszy usunięta) – obszary przekraczające granice arkuszy wskazują różne źródła kompilacji</source>
+        <translation>Punkty dopasowania wszystkich arkuszy pokolorowane wg obszarów o jednolitej skali i obrocie w nominalnym układzie ramek (deformacja papieru arkuszy usunięta) – obszary przekraczające granice arkuszy wskazują różne źródła kompilacji</translation>
+    </message>
+    <message>
+        <source>Odwzorowanie serii…</source>
+        <translation>Odwzorowanie serii…</translation>
+    </message>
+    <message>
+        <source>Odwzorowanie kartograficzne wspólne dla wszystkich arkuszy: jedna siatka, transformacja na arkusz, arkusze związane narożnikami ramek – rozróżnia odwzorowania, których pojedynczy arkusz nie rozróżni</source>
+        <translation>Odwzorowanie kartograficzne wspólne dla wszystkich arkuszy: jedna siatka, transformacja na arkusz, arkusze związane narożnikami ramek – rozróżnia odwzorowania, których pojedynczy arkusz nie rozróżni</translation>
+    </message>
+    <message>
         <source>Zapisano układ siatki arkuszy w bibliotece.</source>
         <translation>Zapisano układ siatki arkuszy w bibliotece.</translation>
     </message>
@@ -3709,8 +4389,40 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Odstający</translation>
     </message>
     <message>
+        <source>Bez zszycia</source>
+        <translation>Bez zszycia</translation>
+    </message>
+    <message>
         <source>Brak arkuszy z ramką mapy – wyrównanie blokowe wymaga ramek (Zasięg mapy w panelu GCP).</source>
         <translation>Brak arkuszy z ramką mapy – wyrównanie blokowe wymaga ramek (Zasięg mapy w panelu GCP).</translation>
+    </message>
+    <message>
+        <source>Arkusz spoza cięcia arkuszowego (np. w innej skali, arkusz pośredni): jego narożniki nie są zszywane z sąsiadami. Zapisywane w bibliotece.</source>
+        <translation>Arkusz spoza cięcia arkuszowego (np. w innej skali, arkusz pośredni): jego narożniki nie są zszywane z sąsiadami. Zapisywane w bibliotece.</translation>
+    </message>
+    <message>
+        <source>błąd głównie losowy</source>
+        <translation>błąd głównie losowy</translation>
+    </message>
+    <message>
+        <source>błąd skorelowany przestrzennie</source>
+        <translation>błąd skorelowany przestrzennie</translation>
+    </message>
+    <message>
+        <source>błąd częściowo skorelowany</source>
+        <translation>błąd częściowo skorelowany</translation>
+    </message>
+    <message>
+        <source>Rekonstrukcja kompilacji serii wymaga co najmniej 2 arkuszy w siatce i 8 punktów dopasowania.</source>
+        <translation>Rekonstrukcja kompilacji serii wymaga co najmniej 2 arkuszy w siatce i 8 punktów dopasowania.</translation>
+    </message>
+    <message>
+        <source>Wydawnictwo – obszary kompilacji</source>
+        <translation>Wydawnictwo – obszary kompilacji</translation>
+    </message>
+    <message>
+        <source>niepasujące</source>
+        <translation>niepasujące</translation>
     </message>
     <message>
         <source>wiersz, kolumna w siatce arkuszy – zapisane w bibliotece</source>
@@ -3729,8 +4441,20 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Zszyte narożniki: {n} węzłów (narożniki odległe po wstępnym wpasowaniu nie są łączone).</translation>
     </message>
     <message>
+        <source>Kompilacja (układ ramek, {n} arkuszy): obszarów {k}, rozrzut skali {ds}%, obrotu {dr}° – {v}</source>
+        <translation>Kompilacja (układ ramek, {n} arkuszy): obszarów {k}, rozrzut skali {ds}%, obrotu {dr}° – {v}</translation>
+    </message>
+    <message>
         <source>Szczeliny na stykach (narożniki ramek): średnio {a} m, maks. {b} m.</source>
         <translation>Szczeliny na stykach (narożniki ramek): średnio {a} m, maks. {b} m.</translation>
+    </message>
+    <message>
+        <source>Arkusze bez zszywania narożników: {s}.</source>
+        <translation>Arkusze bez zszywania narożników: {s}.</translation>
+    </message>
+    <message>
+        <source>Podejrzanie odległe zszyte narożniki: {s} – jeśli arkusz jest spoza cięcia arkuszowego (inna skala), zaznacz „Bez zszycia”.</source>
+        <translation>Podejrzanie odległe zszyte narożniki: {s} – jeśli arkusz jest spoza cięcia arkuszowego (inna skala), zaznacz „Bez zszycia”.</translation>
     </message>
     <message>
         <source>Arkusze bez wspólnych narożników z sąsiadami: {s}.</source>
@@ -3745,8 +4469,20 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Arkusz odstający: {s} – jego punkty są systematycznie przesunięte względem sąsiadów.</translation>
     </message>
     <message>
+        <source>Wariogram reszt: samorodek {p}% progu, zasięg {d} km – {k}.</source>
+        <translation>Wariogram reszt: samorodek {p}% progu, zasięg {d} km – {k}.</translation>
+    </message>
+    <message>
         <source>Pominięte arkusze bez ramki mapy: {s}.</source>
         <translation>Pominięte arkusze bez ramki mapy: {s}.</translation>
+    </message>
+    <message>
+        <source>Arkusze w tym samym polu siatki: {s} – popraw kolumnę „Siatka”, bo błędne położenie arkusza udaje odrębny obszar kompilacji.</source>
+        <translation>Arkusze w tym samym polu siatki: {s} – popraw kolumnę „Siatka”, bo błędne położenie arkusza udaje odrębny obszar kompilacji.</translation>
+    </message>
+    <message>
+        <source>obszar {n}</source>
+        <translation>obszar {n}</translation>
     </message>
     <message>
         <source>Nie można wyrównać: {e}</source>
@@ -3809,6 +4545,14 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Zapisz też mozaikę COG z blendowaniem</translation>
     </message>
     <message>
+        <source>Zapisz mapę niepewności położenia (σ, GeoTIFF)</source>
+        <translation>Zapisz mapę niepewności położenia (σ, GeoTIFF)</translation>
+    </message>
+    <message>
+        <source>Średni błąd położenia punktu mozaiki [m]: niepewność transformacji arkuszy z wyrównania blokowego i interpolacji pola korekcji (kriging z wariogramu reszt). Warstwa „wiarygodność” – gdzie mozaice można ufać, a gdzie brakuje punktów dopasowania.</source>
+        <translation>Średni błąd położenia punktu mozaiki [m]: niepewność transformacji arkuszy z wyrównania blokowego i interpolacji pola korekcji (kriging z wariogramu reszt). Warstwa „wiarygodność” – gdzie mozaice można ufać, a gdzie brakuje punktów dopasowania.</translation>
+    </message>
+    <message>
         <source>Zapisz siatkę, priorytet i zasięgi arkuszy w bibliotece</source>
         <translation>Zapisz siatkę, priorytet i zasięgi arkuszy w bibliotece</translation>
     </message>
@@ -3823,6 +4567,10 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
     <message>
         <source>Mozaika z blendowaniem…</source>
         <translation>Mozaika z blendowaniem…</translation>
+    </message>
+    <message>
+        <source>Mapa niepewności położenia…</source>
+        <translation>Mapa niepewności położenia…</translation>
     </message>
     <message>
         <source>luźno</source>
@@ -3877,6 +4625,10 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Zapisano {n} arkuszy w katalogu {d}.</translation>
     </message>
     <message>
+        <source>{t} – niepewność położenia σ [m]</source>
+        <translation>{t} – niepewność położenia σ [m]</translation>
+    </message>
+    <message>
         <source>{t} – mozaika z blendowaniem</source>
         <translation>{t} – mozaika z blendowaniem</translation>
     </message>
@@ -3889,12 +4641,144 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Nie udało się przetworzyć arkuszy: {e}</translation>
     </message>
     <message>
+        <source>Niepewność położenia σ: mediana {m} m, 95% obszaru poniżej {p} m.</source>
+        <translation>Niepewność położenia σ: mediana {m} m, 95% obszaru poniżej {p} m.</translation>
+    </message>
+    <message>
         <source>{t} – mozaika</source>
         <translation>{t} – mozaika</translation>
     </message>
     <message>
         <source>Brak pliku skanu: {s} – arkusze zostaną pominięte.</source>
         <translation>Brak pliku skanu: {s} – arkusze zostaną pominięte.</translation>
+    </message>
+    <message>
+        <source>Odwzorowanie serii</source>
+        <translation>Odwzorowanie serii</translation>
+    </message>
+    <message>
+        <source>Jedna siatka odwzorowania dla wszystkich arkuszy: każdy arkusz ma własną transformację (skan, skurcz papieru), a sąsiednie arkusze wiążą wspólne narożniki ramek i punkty wiążące. O kształcie siatki decyduje zasięg całej serii, a nie pojedynczego arkusza.</source>
+        <translation>Jedna siatka odwzorowania dla wszystkich arkuszy: każdy arkusz ma własną transformację (skan, skurcz papieru), a sąsiednie arkusze wiążą wspólne narożniki ramek i punkty wiążące. O kształcie siatki decyduje zasięg całej serii, a nie pojedynczego arkusza.</translation>
+    </message>
+    <message>
+        <source>Afiniczny (skurcz papieru)</source>
+        <translation>Afiniczny (skurcz papieru)</translation>
+    </message>
+    <message>
+        <source>Helmert (podobieństwo)</source>
+        <translation>Helmert (podobieństwo)</translation>
+    </message>
+    <message>
+        <source>Szacuj odwzorowanie serii</source>
+        <translation>Szacuj odwzorowanie serii</translation>
+    </message>
+    <message>
+        <source>Odsetek losowań punktów ze zwracaniem (bootstrap), w których odwzorowanie wygrywa – stabilność rankingu</source>
+        <translation>Odsetek losowań punktów ze zwracaniem (bootstrap), w których odwzorowanie wygrywa – stabilność rankingu</translation>
+    </message>
+    <message>
+        <source>Test hipotezy – znane parametry odwzorowania</source>
+        <translation>Test hipotezy – znane parametry odwzorowania</translation>
+    </message>
+    <message>
+        <source>— własne parametry —</source>
+        <translation>— własne parametry —</translation>
+    </message>
+    <message>
+        <source>Odwzorowanie:</source>
+        <translation>Odwzorowanie:</translation>
+    </message>
+    <message>
+        <source>Testuj hipotezę</source>
+        <translation>Testuj hipotezę</translation>
+    </message>
+    <message>
+        <source>Sprawdź historyczne środki (obserwatoria)</source>
+        <translation>Sprawdź historyczne środki (obserwatoria)</translation>
+    </message>
+    <message>
+        <source>Odwzorowania ze środkiem w znanych obserwatoriach – ustalony środek to mniej parametrów, AICc go premiuje, jeśli hipoteza jest trafna.</source>
+        <translation>Odwzorowania ze środkiem w znanych obserwatoriach – ustalony środek to mniej parametrów, AICc go premiuje, jeśli hipoteza jest trafna.</translation>
+    </message>
+    <message>
+        <source>Eksport CSV</source>
+        <translation>Eksport CSV</translation>
+    </message>
+    <message>
+        <source>Odwzorowanie</source>
+        <translation>Odwzorowanie</translation>
+    </message>
+    <message>
+        <source>Waga</source>
+        <translation>Waga</translation>
+    </message>
+    <message>
+        <source>Bootstrap</source>
+        <translation>Bootstrap</translation>
+    </message>
+    <message>
+        <source>Układ biblioteki</source>
+        <translation>Układ biblioteki</translation>
+    </message>
+    <message>
+        <source>Wynik nierozstrzygnięty – odwzorowania równorzędne albo ranking niestabilny w bootstrapie. Szczegóły pod tabelą.</source>
+        <translation>Wynik nierozstrzygnięty – odwzorowania równorzędne albo ranking niestabilny w bootstrapie. Szczegóły pod tabelą.</translation>
+    </message>
+    <message>
+        <source>np. 17°02′ E, 17 2 0 lub 17,033</source>
+        <translation>np. 17°02′ E, 17 2 0 lub 17,033</translation>
+    </message>
+    <message>
+        <source>np. 51° N lub 51,0</source>
+        <translation>np. 51° N lub 51,0</translation>
+    </message>
+    <message>
+        <source>Hipoteza: σ₀ = {s} m, ΔAICc = {d}, miejsce w rankingu: {r}.</source>
+        <translation>Hipoteza: σ₀ = {s} m, ΔAICc = {d}, miejsce w rankingu: {r}.</translation>
+    </message>
+    <message>
+        <source>Dane nie rozróżniają historycznych środków – pasuje kilka obserwatoriów (szczegóły w raporcie).</source>
+        <translation>Dane nie rozróżniają historycznych środków – pasuje kilka obserwatoriów (szczegóły w raporcie).</translation>
+    </message>
+    <message>
+        <source>Żaden historyczny środek nie wyjaśnia danych lepiej niż swobodne dopasowanie.</source>
+        <translation>Żaden historyczny środek nie wyjaśnia danych lepiej niż swobodne dopasowanie.</translation>
+    </message>
+    <message>
+        <source>zszycie narożników: w = {w}</source>
+        <translation>zszycie narożników: w = {w}</translation>
+    </message>
+    <message>
+        <source>od</source>
+        <translation>od</translation>
+    </message>
+    <message>
+        <source>Zgodna hipoteza środka: {c} – {p}.</source>
+        <translation>Zgodna hipoteza środka: {c} – {p}.</translation>
+    </message>
+    <message>
+        <source>Układ biblioteki ({crs})</source>
+        <translation>Układ biblioteki ({crs})</translation>
+    </message>
+    <message>
+        <source>Najlepsze dopasowanie: {name} (σ₀ = {s} m, waga {w}%, bootstrap {b}%).</source>
+        <translation>Najlepsze dopasowanie: {name} (σ₀ = {s} m, waga {w}%, bootstrap {b}%).</translation>
+    </message>
+    <message>
+        <source> (hipoteza)</source>
+        <translation> (hipoteza)</translation>
+    </message>
+    <message>
+        <source>Podaj wartość parametru: {p}</source>
+        <translation>Podaj wartość parametru: {p}</translation>
+    </message>
+    <message>
+        <source>Niepoprawny zapis kąta „{t}” ({p}).</source>
+        <translation>Niepoprawny zapis kąta „{t}” ({p}).</translation>
+    </message>
+    <message>
+        <source>Szerokość poza zakresem ±90°: {p}</source>
+        <translation>Szerokość poza zakresem ±90°: {p}</translation>
     </message>
     <message>
         <source>Dokładność map w czasie</source>
@@ -4219,6 +5103,10 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Układ równań jest osobliwy – punkty są współliniowe lub zdublowane.</translation>
     </message>
     <message>
+        <source>Seria arkuszy: układ nieoznaczony – arkusz bez punktów dopasowania, punktów wiążących i sąsiadów.</source>
+        <translation>Seria arkuszy: układ nieoznaczony – arkusz bez punktów dopasowania, punktów wiążących i sąsiadów.</translation>
+    </message>
+    <message>
         <source>Brak scipy.optimize – estymacja odwzorowania niemożliwa.</source>
         <translation>Brak scipy.optimize – estymacja odwzorowania niemożliwa.</translation>
     </message>
@@ -4227,16 +5115,28 @@ Zaktualizować współrzędne odniesienia tych punktów?</translation>
         <translation>Estymacja odwzorowania wymaga minimum {k} aktywnych punktów (zalecane &gt; 15).</translation>
     </message>
     <message>
-        <source>Odwzorowanie nie jest określone dla tych parametrów w obszarze punktów.</source>
-        <translation>Odwzorowanie nie jest określone dla tych parametrów w obszarze punktów.</translation>
+        <source>Liczba współrzędnych geograficznych nie zgadza się z liczbą punktów arkuszy.</source>
+        <translation>Liczba współrzędnych geograficznych nie zgadza się z liczbą punktów arkuszy.</translation>
     </message>
     <message>
         <source>Brak danych estymacji.</source>
         <translation>Brak danych estymacji.</translation>
     </message>
     <message>
+        <source>Nieznany model arkusza: {m}</source>
+        <translation>Nieznany model arkusza: {m}</translation>
+    </message>
+    <message>
+        <source>Seria arkuszy: nieoczekiwany układ obserwacji.</source>
+        <translation>Seria arkuszy: nieoczekiwany układ obserwacji.</translation>
+    </message>
+    <message>
         <source>Kandydat referencyjny nie ma odwzorowania geograficznego.</source>
         <translation>Kandydat referencyjny nie ma odwzorowania geograficznego.</translation>
+    </message>
+    <message>
+        <source>Odwzorowanie nie jest określone dla tych parametrów w obszarze punktów.</source>
+        <translation>Odwzorowanie nie jest określone dla tych parametrów w obszarze punktów.</translation>
     </message>
     <message>
         <source>Helmert (4 parametry)</source>
