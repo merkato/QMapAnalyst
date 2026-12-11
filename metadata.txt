@@ -17,7 +17,7 @@ experimental=False
 deprecated=False
 changelog=0.3.3 "Gontowa"
     - New: projection of a whole multi-sheet series (Block adjustment → Series projection…) – one graticule for all sheets, a transformation per sheet, shared frame corners and tie points; ranking with a bootstrap over sheets, hypothesis test, CSV export
-    - New: uncertainty of projection parameters – bootstrap column, 95 % profile-likelihood and bootstrap confidence intervals (* – at the bound of the domain), multistart fitting with alternative near-optimal solutions
+    - New: uncertainty of projection parameters – bootstrap column, 95-percent profile-likelihood and bootstrap confidence intervals (* – at the bound of the domain), multistart fitting with alternative near-optimal solutions
     - New: historical projection centres – projections centred on 17 observatories and initial points (Paris, Greenwich, Ferro, Vienna, Pulkovo, Warsaw, Krakow, Königsberg, Vilnius, Lviv, Budapest, Rauenberg, Sucha Góra…), one row per centre, verdict supported / ambiguous / none
     - New: graticule shape analysis (related to #6) – meridians and parallels traced on the scan, chi-square tests of lines and arcs, projection class and standard parallels, "Use as hypothesis"; lines kept in <scan>.qma_graticule.json
     - New: compilation reconstruction – regions of uniform scale and rotation (BIC) on a single map (analysis report, "Regions" layer) and on a whole publication (sheets fitted into their grid cells, "Compilation regions" layer)
