@@ -6,7 +6,7 @@
 >
 > Ilustracje biblioteki punktów, serii czasowej i wydawnictwa wieloarkuszowego (wersja 0.3) pochodzą z pracy nad zestawem „TKKP” (Kielecczyzna, 36 miejscowości): *Polonia et Silesia* (1585), G. A. Rizzi Zannoni, *Carte de la Pologne*, ark. 14 (1772), *Karte von West-Galizien*, ark. 8 (1801–1808) i *Topograficzna Karta Królestwa Polskiego* 1:126 000, arkusze Kol. IV Sek. VI (Iłża) i Sek. VII (Szydłów) (1822–1843); skany z bibliotek cyfrowych (Library of Congress, Śląska BC, Polona, Jagiellońska BC), podkład – © współtwórcy OpenStreetMap.
 >
-> Ilustracje analityki odwzorowań i kompilacji (odwzorowanie serii, kształt siatki, hipotezy środka, kompilacja, wariogram, mapa niepewności) pokazują arkusz Zannoniego z zestawu „TKKP” i *Mapę Prus i Nowego Śląska* (mapa Brodowskiego, 1796–1802, 32 arkusze). Linie siatki obrysowane na arkuszu Zannoniego są demonstracyjne.
+> Ilustracje analityki odwzorowań i kompilacji (wersja 0.3.3; odwzorowanie serii, kształt siatki, hipotezy środka, kompilacja, wariogram, mapa niepewności) pokazują arkusz Zannoniego z zestawu „TKKP” i *Mapę Prus i Nowego Śląska* (mapa Brodowskiego, 1796–1802, 32 arkusze). Linie siatki obrysowane na arkuszu Zannoniego są demonstracyjne.
 
 **Tutoriale krok po kroku:** [1. analiza pojedynczego arkusza](tutorial_arkusz.md) i [2. praca z serią](tutorial_seria.md) (biblioteka, wydawnictwo wieloarkuszowe, seria czasowa).
 

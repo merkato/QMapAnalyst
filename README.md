@@ -4,7 +4,7 @@
 
 ![QMapAnalyst panel: reference grid, scale isolines and displacement vectors on an Austrian cadastral sheet (1:2880)](docs/results_en.png)
 
-## 🆕 In development: projection and compilation analytics
+## 🆕 What's new in 0.3.3 „Gontowa”
 
 New ways to find out **how a map was made**: its projection, its sources, the structure of its errors.
 
