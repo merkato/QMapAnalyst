@@ -10,7 +10,8 @@ Tabele (schemat w wersji SCHEMA_VERSION):
                    (opis mapy jest kopiowany do analizy i aktualizowany przy zmianie mapy);
                    frame – ramka mapy na skanie (JSON [[x, y], …] we współrzędnych skanu; od wersji 3);
                    grid_row, grid_col, priority – położenie arkusza w siatce wydawnictwa i kolejność przy
-                   zakładkach (od wersji 4)
+                   zakładkach (od wersji 4); free_corners – arkusz spoza cięcia arkuszowego (inna skala,
+                   arkusz pośredni): jego narożniki nie są zszywane z sąsiadami (od wersji 5)
     sheet_footprints – zasięgi arkuszy po wyrównaniu / rektyfikacji wydawnictwa (poligony w układzie
                    biblioteki; wynik – nadpisywany przy każdym wyrównaniu; od wersji 4)
     gcp_links    – punkty GCP analizy: położenie na skanie, kopia współrzędnych odniesienia, status
@@ -41,7 +42,7 @@ from dataclasses import dataclass, fields
 
 from osgeo import gdal, ogr, osr
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 # status identyfikacji punktu na danej mapie
 STATUSES = ("sure", "uncertain", "illegible", "absent")
@@ -72,7 +73,7 @@ _SCHEMA = {
     _ANALYSES: [("title", S), ("author", S), ("year_from", I), ("year_to", I), ("scale", I), ("sheet", S),
                 ("dpi", R), ("scan_path", S), ("scan_sha256", S), ("ref_crs", S), ("note", S),
                 ("created", S), ("modified", S), ("map_id", I), ("frame", S),
-                ("grid_row", I), ("grid_col", I), ("priority", I)],
+                ("grid_row", I), ("grid_col", I), ("priority", I), ("free_corners", I)],
     _LINKS: [("analysis_id", I), ("seq", I), ("uid", S), ("name", S), ("x_old", R), ("y_old", R),
              ("ref_x", R), ("ref_y", R), ("enabled", I), ("status", S), ("comment", S)],
     _META: [("key", S), ("value", S)],
@@ -155,6 +156,7 @@ class Analysis:
     grid_row: int = None         # położenie arkusza w siatce wydawnictwa (od wersji 4)
     grid_col: int = None
     priority: int = None         # kolejność przy zakładkach (mniejsza = ważniejszy arkusz)
+    free_corners: int = None     # 1 – narożniki arkusza nie są zszywane z sąsiadami (od wersji 5)
 
 
 @dataclass
@@ -498,6 +500,12 @@ class Library:
             self._add_fields(self.ds.CreateLayer(_FOOTPRINTS, srs, ogr.wkbPolygon, ["FID=fid", "GEOMETRY_NAME=geom"]),
                              _FOOTPRINTS)
 
+    def _migrate_4(self):
+        """4 → 5: arkusz bez zszywania narożników (analyses.free_corners)."""
+        lyr = self._layer(_ANALYSES)
+        if lyr.GetLayerDefn().GetFieldIndex("free_corners") < 0:
+            _ok(lyr.CreateField(ogr.FieldDefn("free_corners", I)), "analyses.free_corners")
+
     def close(self):
         self.ds = None
 
@@ -827,6 +835,16 @@ class Library:
                 for name, v in (("grid_row", row), ("grid_col", col), ("priority", prio)):
                     _set(feat, name, None if v is None else int(v))
                 _ok(lyr.SetFeature(feat), "save sheet layout")
+
+    def set_free_corners(self, analysis_id, free):
+        """Arkusz spoza cięcia arkuszowego: jego narożniki nie są zszywane z sąsiadami."""
+        lyr = self._layer(_ANALYSES)
+        with self._tx():
+            feat = lyr.GetFeature(int(analysis_id))
+            if feat is None:
+                raise LibraryError(f"no analysis {analysis_id}")
+            _set(feat, "free_corners", 1 if free else None)
+            _ok(lyr.SetFeature(feat), "save free_corners")
 
     def save_footprints(self, map_id, items):
         """Zasięgi arkuszy mapy po wyrównaniu – zastępują poprzednie. items: [{analysis_id, ring [(x, y)…],

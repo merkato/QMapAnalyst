@@ -4,6 +4,7 @@ Okno „Wydawnictwo wieloarkuszowe” (offscreen):
 """
 import faulthandler; faulthandler.enable()  # noqa: E702
 import importlib.util
+import math
 import os
 import shutil
 import sys
@@ -21,6 +22,7 @@ qgs = QgsApplication([], True)
 qgs.initQgis()
 from qgis.gui import QgsMapCanvas  # noqa: E402
 from qgis.PyQt.QtWidgets import QFileDialog, QMainWindow, QMessageBox  # noqa: E402
+from qgis.PyQt.QtCore import Qt as _Qt_  # noqa: E402
 
 dock_mod = __import__(f"{PKG}.dockwidget", fromlist=["*"])
 lp = __import__(f"{PKG}.library_panel", fromlist=["*"])
@@ -83,6 +85,7 @@ assert dlg.lbl_title.text() == "„Flötzkarte” (1857): arkusze 3"
 
 # --- wyrównanie blokowe (#8)
 blk = dlg.block
+assert blk.result is None and blk.ensure() is not None       # zakładka liczona leniwie
 assert len(blk.sheets) == 3 and blk.result is not None and blk.tbl.rowCount() == 3, blk.lbl_info.text()
 assert all(s.grid is not None for s in blk.sheets) and "σ₀" in blk.lbl_info.text()
 assert len(blk.curve) >= 5 and blk.chart_svg and "<svg" in blk.chart_svg
@@ -91,14 +94,70 @@ blk.recompute()
 tight = blk.result.gap_stats()[1]
 blk.sld_seam.setValue(0)
 blk.recompute()
-assert blk.lbl_weight.text() == "w = 0" and blk.result.gap_stats()[1] >= tight
+assert blk.lbl_weight.text() == "w = 0"
+# arkusze testowe zachodzą na siebie (wspólne punkty na zakładkach) – ich narożniki nie są zszywane
+assert not blk.result.corner_gaps() and math.isnan(tight) and len(blk.result.ties) > 0
 blk.cmb_model.setCurrentIndex(blk.cmb_model.findData("affine"))
 assert blk.result is not None and blk.result.model == "affine"
 poly, lines = blk.add_layers()
 assert poly.featureCount() == 3 and lines.featureCount() >= 1 and poly.crs().authid() == "EPSG:2180"
+n_layers = len(project.mapLayers())
+assert blk.add_layers() == [poly, lines] and len(project.mapLayers()) == n_layers      # odświeżenie, bez duplikatów
+blk.sld_seam.setValue(40)
+blk.recompute()                                                       # warstwy w projekcie odświeżane same
+assert poly.featureCount() == 3 and "Zszyte narożniki" in blk.lbl_info.text()
+# rekonstrukcja kompilacji serii w nominalnym układzie ramek
+comp = blk.compilation()
+if comp is not None:
+    assert "Kompilacja (układ ramek" in blk.lbl_info.text(), blk.lbl_info.text()
+    reg = blk.add_regions_layer()
+    assert reg.featureCount() == len(comp[1]) and reg.crs().authid() == "EPSG:2180"
+    n_layers = len(project.mapLayers())
+    assert blk.add_regions_layer() is reg and len(project.mapLayers()) == n_layers
+else:
+    assert blk.add_regions_layer() is None
+print("compilation ->", None if comp is None else (comp[0].n_regions, comp[0].verdict, len(comp[1])))
+# arkusz bez zszywania narożników – zapis w bibliotece
+bpm = __import__(f"{PKG}.block_panel", fromlist=["*"])
+lab1 = blk.sheets[0].label
+r1 = next(r for r in range(blk.tbl.rowCount()) if blk.tbl.item(r, 0).text() == lab1)
+blk.tbl.item(r1, bpm.FREE_COLUMN).setCheckState(_Qt_.CheckState.Checked)
+blk.recompute()
+k1 = 0
+assert blk.sheets[k1].free and f"Arkusze bez zszywania narożników: {lab1}" in blk.lbl_info.text(), blk.lbl_info.text()
+with panel.library() as lib_:
+    assert lib_.get_analysis(blk.sheets[k1].key).free_corners == 1
+assert blk.set_free(k1, False) and not blk.sheets[k1].free
+blk.recompute()
+# odwzorowanie serii – okno z rankingiem, hipotezą i eksportem
+pdlg = blk.open_projection()
+assert pdlg is not None and pdlg.lib_crs
+pdlg.cmb_mode.setCurrentIndex(pdlg.cmb_mode.findData("helmert"))
+pdlg.run()
+assert pdlg.est is not None and pdlg.tbl.rowCount() == len(pdlg.est.candidates), pdlg.lbl_status.text()
+assert pdlg.est.unit == "m" and pdlg.est.series and "σ₀" in pdlg.txt.toPlainText()
+pdlg.cmb_proj.setCurrentIndex(pdlg.cmb_proj.findData("cassini"))
+pdlg.edits["lon0"].setText("19")
+n0 = len(pdlg.est.candidates)
+pdlg.run_hypothesis()
+assert len(pdlg.est.candidates) == n0 + 1 and "Hipoteza" in pdlg.lbl_status.text(), pdlg.lbl_status.text()
+csv_path = os.path.join(TMP, "seria.csv")
+pdlg.write_csv(csv_path)
+assert open(csv_path, encoding="utf-8-sig").readline().startswith("rank;key;name;sigma0_m")
+pdlg.close()
+# sortowanie: po RMSE rosnąco, dwuklik nadal wskazuje właściwy arkusz
+from qgis.PyQt.QtCore import Qt as _Qt
+t.sortItems(3, _Qt.SortOrder.AscendingOrder)
+vals = [float(t.item(r, 3).text().replace(" ", "")) for r in range(t.rowCount())]
+assert vals == sorted(vals), vals
+t.sortItems(0, _Qt.SortOrder.AscendingOrder)                         # z powrotem wg arkusza
 
 layer = dlg.add_index_layer()
 assert layer.featureCount() == 3 and layer.crs().authid() == "EPSG:2180" and layer.labelsEnabled()
+n_layers = len(project.mapLayers())
+assert dlg.add_index_layer() is layer and len(project.mapLayers()) == n_layers
+dlg.refresh()
+assert dlg.refresh_index_layer() is layer and layer.featureCount() == 3
 assert sorted(f["sheet"] for f in layer.getFeatures()) == ["1", "10", "2"]
 
 out = os.path.join(TMP, "arkusze")
@@ -119,7 +178,8 @@ QFileDialog.getExistingDirectory = staticmethod(lambda *a, **k: charts_dir)
 assert len(dlg.export_charts()) == 4
 
 # dwuklik w arkusz – wczytanie arkusza
-dlg.on_sheet_double_clicked(2, 0)
+row10 = next(r for r in range(t.rowCount()) if t.item(r, 0).text() == "arkusz 10")   # wiersz po sortowaniu
+dlg.on_sheet_double_clicked(row10, 0)
 assert dlg.chosen_analysis == ids["10"] and dock.library_analysis.analysis_id == ids["10"]
 assert len(dock.gcps) == 7
 

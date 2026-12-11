@@ -352,6 +352,12 @@ def test_sheet_layout_and_footprints():
         assert (ga.grid_row, ga.grid_col, ga.priority) == (0, 0, 2) and (gb.grid_col, gb.priority) == (1, None)
         lib.save_analysis(ga)                                             # zapis analizy nie gubi siatki
         assert lib.get_analysis(a).priority == 2
+        lib.set_free_corners(b, True)                                     # arkusz spoza cięcia arkuszowego
+        assert lib.get_analysis(b).free_corners == 1 and not lib.get_analysis(a).free_corners
+        lib.save_analysis(lib.get_analysis(b))
+        assert lib.get_analysis(b).free_corners == 1
+        lib.set_free_corners(b, False)
+        assert not lib.get_analysis(b).free_corners
         ring = [(0, 0), (100, 0), (100, 50), (0, 50)]
         lib.save_footprints(mid, [{"analysis_id": a, "ring": ring, "method": "tps", "rmse_m": 700.0, "loo_m": float("nan")},
                                   {"analysis_id": b, "ring": ring, "method": "tps"}])

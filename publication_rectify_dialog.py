@@ -21,6 +21,8 @@ from . import block as bk
 from . import library as lb
 from . import publication_rectify as pr
 from . import rectify as rc
+from . import uncertainty as un
+from .block_panel import rigid_text
 from .rectify_dialog import _m, format_labels, method_labels, nice_resolution
 from .tasks import run_task
 
@@ -128,9 +130,13 @@ class PublicationRectifyDialog(QDialog):
         self.chk_add = QCheckBox(tr("Dodaj do projektu"))
         self.chk_add.setChecked(True)
         self.chk_composite = QCheckBox(tr("Zapisz też mozaikę COG z blendowaniem"))
+        self.chk_uncert = QCheckBox(tr("Zapisz mapę niepewności położenia (σ, GeoTIFF)"))
+        self.chk_uncert.setToolTip(tr("Średni błąd położenia punktu mozaiki [m]: niepewność transformacji arkuszy z wyrównania "
+                                      "blokowego i interpolacji pola korekcji (kriging z wariogramu reszt). Warstwa "
+                                      "„wiarygodność” – gdzie mozaice można ufać, a gdzie brakuje punktów dopasowania."))
         self.chk_save = QCheckBox(tr("Zapisz siatkę, priorytet i zasięgi arkuszy w bibliotece"))
         self.chk_save.setChecked(True)
-        for c in (self.chk_add, self.chk_composite, self.chk_save):
+        for c in (self.chk_add, self.chk_composite, self.chk_uncert, self.chk_save):
             form.addRow("", c)
         lay.addLayout(form)
         self.lbl_progress = QLabel()
@@ -213,6 +219,8 @@ class PublicationRectifyDialog(QDialog):
             lines.append(tr("walidacja krzyżowa {v} m").format(v=_m(c.loo_rmse * f)))
         ov = self.plan.overlaps()
         lines.append(tr("Zakładki arkuszy: {n} par.").format(n=len(ov)) if ov else tr("Arkusze stykają się bez zakładek."))
+        if self.plan.block is not None and self.plan.block.rigid:
+            lines.append(rigid_text([self.sheets[i].label for i in self.plan.block.rigid]))
         missing = [s.label for s in self.sheets if not (s.analysis and s.analysis.scan_path and os.path.exists(s.analysis.scan_path))]
         if missing:
             lines.append("<b>" + tr("Brak pliku skanu: {s} – arkusze zostaną pominięte.").format(s=", ".join(missing)) + "</b>")
@@ -234,6 +242,7 @@ class PublicationRectifyDialog(QDialog):
         job = {"plan": self.plan, "scans": scans, "dir": out_dir, "crs": crs.authid() or crs.toWkt(),
                "res": self.spin_res.value(), "fmt": self.cmb_format.currentData(), "width": self.blend_width(),
                "composite": self.chk_composite.isEnabled() and self.chk_composite.isChecked(),
+               "uncertainty": self.chk_uncert.isChecked(),
                "name": pr.safe_name(self.map.title or "mozaika")}
         self._set_running(True)
         self.task = run_task(tr("Rektyfikacja wydawnictwa"), lambda progress, canceled: _publication_job(job, progress),
@@ -268,9 +277,14 @@ class PublicationRectifyDialog(QDialog):
         if self.chk_save.isChecked():
             self._save_library()
         if self.chk_add.isChecked() and self.outputs:
-            self._add_to_project(result["mosaic"], result["layers"], result["blended"])
+            self._add_to_project(result["mosaic"], result["layers"], result["blended"], result.get("uncertainty"))
         self.lbl_stats.setText(self.lbl_stats.text() + "<br>" + tr("Zapisano {n} arkuszy w katalogu {d}.").format(
             n=len(self.outputs), d=result["dir"]))
+        info = result.get("uncertainty_info")
+        if info:
+            self.lbl_stats.setText(self.lbl_stats.text() + "<br>" + tr(
+                "Niepewność położenia σ: mediana {m} m, 95% obszaru poniżej {p} m.").format(
+                m=_m(info["median"]), p=_m(info["p95"])))
 
     def reject(self):
         if self.task is not None and QMessageBox.question(
@@ -290,11 +304,18 @@ class PublicationRectifyDialog(QDialog):
         except lb.LibraryError as e:
             QMessageBox.warning(self, tr("Rektyfikacja wydawnictwa"), self.panel._library_error(e))
 
-    def _add_to_project(self, mosaic, layers, blended):
+    def _add_to_project(self, mosaic, layers, blended, uncertainty=None):
         project = QgsProject.instance()
         root = project.layerTreeRoot()
         title = self.map.title or tr("wydawnictwo")
         group = root.insertGroup(0, tr("{t} – rektyfikacja").format(t=title))
+        if uncertainty:
+            lyr = QgsRasterLayer(uncertainty, tr("{t} – niepewność położenia σ [m]").format(t=title))
+            if lyr.isValid():
+                lyr.loadNamedStyle(os.path.splitext(uncertainty)[0] + ".qml")
+                project.addMapLayer(lyr, False)
+                group.addLayer(lyr)
+                group.findLayer(lyr.id()).setItemVisibilityChecked(False)
         if blended:
             lyr = QgsRasterLayer(blended, tr("{t} – mozaika z blendowaniem").format(t=title))
             if lyr.isValid():
@@ -330,5 +351,11 @@ def _publication_job(job, progress):
     if job["composite"] and layers:
         progress(1.0 / steps, tr("Mozaika z blendowaniem…"))
         blended = pr.composite(layers, os.path.join(job["dir"], job["name"] + "_blend.tif"), fmt=job["fmt"])
+    unc = unc_info = None
+    if job.get("uncertainty") and outputs:
+        progress(1.0 / steps, tr("Mapa niepewności położenia…"))
+        unc = os.path.join(job["dir"], job["name"] + "_sigma.tif")
+        unc_info = un.write_uncertainty(plan, unc, job["crs"])
     progress(1.0, "")
-    return {"outputs": outputs, "mosaic": mosaic, "layers": layers, "blended": blended, "dir": job["dir"]}
+    return {"outputs": outputs, "mosaic": mosaic, "layers": layers, "blended": blended, "dir": job["dir"],
+            "uncertainty": unc, "uncertainty_info": unc_info}

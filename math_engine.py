@@ -442,6 +442,89 @@ def morans_i(pts: np.ndarray, values: np.ndarray, permutations: int = 999, seed:
 
 
 # ---------------------------------------------------------------------------
+#  Wariogram reszt
+# ---------------------------------------------------------------------------
+def empirical_variogram(pts, values, n_bins=10, max_frac=0.5, min_pairs=6):
+    """Semiwariancja γ(h) = ½·E[(v_i − v_j)²] na składową (reszty wektorowe: średnia z x i y).
+    Przedziały o równej liczności par do max_frac · maks. odległości. Zwraca (h, γ, liczba par) albo None."""
+    pts = np.asarray(pts, float)
+    v = np.asarray(values, float)
+    v = v[:, None] if v.ndim == 1 else v
+    n = len(pts)
+    if n < 6:
+        return None
+    iu = np.triu_indices(n, 1)
+    d = np.hypot(pts[iu[0], 0] - pts[iu[1], 0], pts[iu[0], 1] - pts[iu[1], 1])
+    sq = ((v[iu[0]] - v[iu[1]]) ** 2).mean(axis=1) * 0.5
+    keep = (d > 0) & (d <= max_frac * d.max())
+    d, sq = d[keep], sq[keep]
+    if len(d) < min_pairs * 3:
+        return None
+    order = np.argsort(d)
+    d, sq = d[order], sq[order]
+    bins = max(3, min(n_bins, len(d) // min_pairs))
+    edges = np.linspace(0, len(d), bins + 1).astype(int)
+    h = np.array([d[a:b].mean() for a, b in zip(edges[:-1], edges[1:])])
+    g = np.array([sq[a:b].mean() for a, b in zip(edges[:-1], edges[1:])])
+    cnt = np.diff(edges)
+    return h, g, cnt
+
+
+def variogram_model(h, nugget, psill, rng):
+    """Model wykładniczy z efektem samorodka: γ(h) = c₀ + c₁·(1 − exp(−3h/a)) (a – zasięg praktyczny)."""
+    h = np.asarray(h, float)
+    return np.where(h > 0, nugget + psill * (1.0 - np.exp(-3.0 * h / max(rng, 1e-12))), 0.0)
+
+
+def fit_variogram(h, g, cnt):
+    """Dopasowanie modelu wykładniczego: siatka zasięgów, c₀ i c₁ ≥ 0 metodą ważonych najmniejszych kwadratów
+    (wagi – liczba par). Zwraca {nugget, psill, range}."""
+    w = np.sqrt(np.asarray(cnt, float))
+    hmax = float(h.max())
+    best = None
+    for a in np.geomspace(0.05 * hmax, 3.0 * hmax, 60):
+        f = 1.0 - np.exp(-3.0 * h / a)
+        cands = []
+        A = np.column_stack([np.ones_like(h), f]) * w[:, None]
+        sol, *_ = np.linalg.lstsq(A, g * w, rcond=None)
+        if sol.min() >= 0:
+            cands.append(sol)
+        c1 = max(float((f * w) @ (g * w)) / float((f * w) @ (f * w)), 0.0)     # c₀ = 0
+        cands += [np.array([0.0, c1]), np.array([max(float(np.average(g, weights=cnt)), 0.0), 0.0])]
+        for c0, c1 in cands:
+            r = (g - c0 - c1 * f) * w
+            q = float(r @ r)
+            if best is None or q < best[0]:
+                best = (q, float(c0), float(c1), float(a))
+    _q, c0, c1, a = best
+    return {"nugget": c0, "psill": c1, "range": a if c1 > 0 else 0.0}
+
+
+def residual_variogram(pts, v, n_bins=10):
+    """Wariogram reszt z interpretacją: udział samorodka c₀/(c₀ + c₁) i zasięg względem odległości między
+    sąsiednimi punktami. kind: "random" – błąd losowy (szkic, odczyt), "systematic" – błąd skorelowany
+    przestrzennie (zniekształcenia bloków, różne źródła), "mixed". None – za mało punktów."""
+    ev = empirical_variogram(pts, v, n_bins)
+    if ev is None:
+        return None
+    h, g, cnt = ev
+    fit = fit_variogram(h, g, cnt)
+    pts = np.asarray(pts, float)
+    d = np.hypot(pts[:, None, 0] - pts[None, :, 0], pts[:, None, 1] - pts[None, :, 1])
+    np.fill_diagonal(d, np.inf)
+    nn = float(np.median(d.min(axis=1)))
+    sill = fit["nugget"] + fit["psill"]
+    ratio = fit["nugget"] / sill if sill > 0 else 1.0
+    if ratio >= 0.75 or fit["range"] <= nn:
+        kind = "random"
+    elif ratio <= 0.4 and fit["range"] >= 2.0 * nn:
+        kind = "systematic"
+    else:
+        kind = "mixed"
+    return {"h": h, "gamma": g, "pairs": cnt, **fit, "sill": sill, "nugget_ratio": ratio, "nn_dist": nn, "kind": kind}
+
+
+# ---------------------------------------------------------------------------
 #  Odwzorowanie lokalne: transformacja globalna + TPS reszt
 # ---------------------------------------------------------------------------
 

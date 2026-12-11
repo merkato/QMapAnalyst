@@ -79,7 +79,8 @@ ll = np.column_stack([rng.uniform(15.0, 23.5, n), rng.uniform(49.5, 54.5, n)])
 bonne = pj.PROJECTIONS_BY_KEY["bonne"]
 x, y = bonne.func(np.radians(ll[:, 0]), np.radians(ll[:, 1]), {"lon0": math.radians(19.0), "lat1": math.radians(52.0)})
 P = np.column_stack([x, y])
-P = (P - P.min(0)) / np.ptp(P, axis=0).max() * 2800 + [100, -2700]
+P_MIN, P_SCALE = P.min(0), np.ptp(P, axis=0).max()
+P = (P - P_MIN) / P_SCALE * 2800 + [100, -2700]
 P += rng.normal(0, 1.0, P.shape)
 P[5] += [40, -35]  # punkt odstający
 ct = QgsCoordinateTransform(QgsCoordinateReferenceSystem("EPSG:4326"), crs, QgsProject.instance())
@@ -117,6 +118,56 @@ assert any("#6" in str(m) for m in dock.projection.messages), dock.projection.me
 print("projection warnings:", dock.projection.messages)
 dock.generate_graticule()
 print("graticule ->", dock.lbl_status.text())
+
+# --- wariogram i kompilacja w raporcie analizy, warstwa obszarów
+assert "Wariogram reszt" in dock.txt_report.toPlainText()
+assert "Rekonstrukcja kompilacji" in dock.txt_report.toPlainText()
+dock.generate_compilation_regions()
+assert dock.registry.has("old.regions"), dock.lbl_status.text()
+print("regions ->", dock.lbl_status.text())
+
+# --- hipotezy środka (obserwatoria)
+dock.run_centre_hypotheses()
+assert dock.centre_rows and "Hipotezy środka" in dock.txt_proj.toPlainText()
+# Bonne ze środkiem 19° E / 52° N – nie w obserwatorium; mały zasięg nie może dać „wspartej” hipotezy innego środka
+assert pj.centre_verdict(dock.centre_rows)[1] != "supported", dock.lbl_status.text()
+print("centres ->", dock.lbl_status.text())
+
+# --- analiza kształtu siatki: linie obrysowane kliknięciami, zapis obok skanu
+from qgis.core import QgsPointXY as _P
+from qgis.PyQt.QtCore import Qt as _Qt
+
+
+def scan_xy(lon, lat):
+    gx, gy = bonne.func(np.radians(lon), np.radians(lat), {"lon0": math.radians(19.0), "lat1": math.radians(52.0)})
+    return (np.column_stack([gx, gy]) - P_MIN) / P_SCALE * 2800 + [100, -2700]
+
+
+for kind, vals in (("meridian", (16, 19, 22)), ("parallel", (50, 52, 54))):
+    for v in vals:
+        dock.cmb_grat_kind.setCurrentIndex(dock.cmb_grat_kind.findData(kind))
+        dock.ed_grat_value.setText(str(v))
+        dock.btn_grat_draw.setChecked(True)
+        t = np.linspace(49.5, 54.5, 6) if kind == "meridian" else np.linspace(15.0, 23.5, 6)
+        pts = scan_xy(np.full(6, v), t) if kind == "meridian" else scan_xy(t, np.full(6, v))
+        for x_, y_ in pts:
+            dock.on_old_canvas_clicked(_P(x_, y_), _Qt.MouseButton.LeftButton)
+        dock.on_old_canvas_clicked(_P(0, 0), _Qt.MouseButton.RightButton)
+assert len(dock.grat_lines) == 6 and not dock.btn_grat_draw.isChecked()
+assert os.path.exists(raster + ".qma_graticule.json")
+dock.analyze_graticule()
+# ±3° od południka osiowego krzywizna południków Bonne'a (~0,5 px) jest poniżej dokładności rysunku – stożkowe
+gres = dock.graticule_result
+assert gres.cls in ("bonne", "conic"), gres.cls
+assert abs(gres.params.get("lat1_tangent", gres.params.get("lat1", 0)) - 52.0) < 0.5, gres.params
+dock.graticule_to_hypothesis()
+assert dock.cmb_hyp_proj.currentData() in ("bonne", "eqdc"), dock.cmb_hyp_proj.currentData()
+print("graticule shape ->", dock.lbl_status.text())
+dock.grat_lines = []
+dock.load_graticule_lines()
+assert len(dock.grat_lines) == 6
+dock.clear_graticule_lines()
+assert not os.path.exists(raster + ".qma_graticule.json")
 
 # --- przełączenie aktywności i auto-przeliczenie
 dock.tbl_gcp.item(5, dock_mod.COL_ACT).setCheckState(dock_mod.Qt.CheckState.Unchecked)

@@ -74,12 +74,14 @@ assert panel.use_library(path)
 
 dlg = pd.PublicationDialog(panel, mid, dock)
 blk = dlg.block
+blk.ensure()
 assert len(blk.sheets) == 4 and {s.label: s.grid for s in blk.sheets} == {"00": (0, 0), "01": (0, 1), "10": (1, 0), "11": (1, 1)}
 assert not any(s.grid_saved for s in blk.sheets)
 # poprawka siatki w tabeli i zapis
-row = [s.label for s in blk.sheets].index("11")
+row = next(r for r in range(blk.tbl.rowCount()) if blk.tbl.item(r, 0).text() == "11")   # wiersz w tabeli
+k11 = [s.label for s in blk.sheets].index("11")
 blk.tbl.item(row, 1).setText("3, 3")
-assert blk.sheets[row].grid == (2, 2)
+assert blk.sheets[k11].grid == (2, 2)
 blk.tbl.item(row, 1).setText("2, 2")
 assert blk.save_grid()
 with lb.Library.open(path) as lib:
@@ -97,13 +99,16 @@ rd.spin_res.setValue(10.0)
 rd.cmb_format.setCurrentIndex(rd.cmb_format.findData("gtiff_lzw"))
 n_before = len(project.mapLayers())
 rd.background = False
+rd.chk_uncert.setChecked(True)
 outs = rd.run()
 assert len(outs) == 4 and all(os.path.exists(p) for p in outs)
+assert os.path.exists(os.path.join(TMP, "wynik", "Testkarte_sigma.tif")), os.listdir(os.path.join(TMP, "wynik"))
+assert "Niepewność położenia" in rd.lbl_stats.text() or "uncertainty" in rd.lbl_stats.text().lower()
 vrt = os.path.join(TMP, "wynik", "Testkarte.vrt")
 ds = gdal.Open(vrt)
 assert ds is not None and ds.RasterCount == 4
 ds = None
-assert len(project.mapLayers()) == n_before + 1                 # mozaika VRT w grupie
+assert len(project.mapLayers()) == n_before + 2                 # mozaika VRT i niepewność σ w grupie
 group = project.layerTreeRoot().children()[0]
 assert group.name() == "Testkarte – rektyfikacja"
 with lb.Library.open(path) as lib:

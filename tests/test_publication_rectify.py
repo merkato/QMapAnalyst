@@ -19,6 +19,7 @@ PKG = os.path.basename(PLUGIN_DIR)
 
 bk = __import__(f"{PKG}.block", fromlist=["*"])
 pr = __import__(f"{PKG}.publication_rectify", fromlist=["*"])
+un = __import__(f"{PKG}.uncertainty", fromlist=["*"])
 TMP = tempfile.mkdtemp(prefix="qma_pubrect_")
 W, H = 400.0, 300.0
 
@@ -127,6 +128,32 @@ def test_alpha_function():
     assert pr.blend_alpha(plan, 0, np.array([x]), np.array([y]), 100.0)[0] == 1.0
     far = np.array([x + 1e7]), np.array([y])
     assert pr.blend_alpha(plan, 0, *far, 100.0)[0] == 0.0
+
+
+def test_uncertainty_raster():
+    """Raster σ_r: wartości dodatnie wewnątrz arkuszy, nodata poza nimi; korekcja zmniejsza niepewność
+    (bez niej zostaje cały próg wariogramu); plik QML obok."""
+    sheets, _scans = make()
+    plan = pr.build_plan(sheets, "tps")
+    grid, gt, info = un.uncertainty_grid(plan, max_cells=120)
+    ok = grid != un.NODATA
+    assert ok.mean() > 0.5 and (grid[ok] > 0).all() and (~ok).any()
+    assert np.isfinite(info["median"]) and info["p95"] >= info["median"]
+    # przy punkcie dopasowania σ mniejsze niż mediana dalekich komórek (kriging) – o ile pole skorelowane
+    P = plan.gcp_pos
+    col = ((P[:, 0] - gt[0]) / gt[1]).astype(int)
+    row = ((P[:, 1] - gt[3]) / gt[5]).astype(int)
+    near = grid[row.clip(0, grid.shape[0] - 1), col.clip(0, grid.shape[1] - 1)]
+    assert np.median(near[near != un.NODATA]) <= info["p95"]
+    raw = pr.build_plan(sheets, "none")                   # te same węzły, bez korekcji
+    _g2, _gt2, i2 = un.uncertainty_grid(raw, max_cells=120)
+    assert i2["median"] > 1.15 * info["median"], (i2["median"], info["median"])   # bez korekcji pole reszt zostaje
+    path = os.path.join(TMP, "sigma.tif")
+    un.write_uncertainty(plan, path, "EPSG:2180", max_cells=120)
+    ds = gdal.Open(path)
+    assert ds.GetRasterBand(1).GetNoDataValue() == un.NODATA
+    assert os.path.exists(os.path.join(TMP, "sigma.qml")) and "singlebandpseudocolor" in open(os.path.join(TMP, "sigma.qml"), encoding="utf-8").read()
+    ds = None
 
 
 if __name__ == "__main__":

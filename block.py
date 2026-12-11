@@ -19,11 +19,13 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from . import math_engine as me
 from . import rectify as rc
 
 BLOCK_MODELS = {"helmert": 4, "affine": 6, "bilinear": 8}
 TIE_WEIGHT = 1.0
+RIGID_WEIGHT = 1e6                             # warunek x·y = 0 arkusza usztywnionego
+STRETCH_SKEW = 0.15                            # odchylenie ramki od równoległoboku, powyżej którego sprawdzamy x·y
+TWIST_T = 2.58                                 # istotność członu x·y (99 %)
 SEAM_SLIDER_DEFAULT = 75
 
 
@@ -49,6 +51,7 @@ class BlockSheet:
     grid: tuple = None                         # (wiersz, kolumna) – wykryty albo zapisany
     analysis: object = None                    # library.Analysis (skan, priorytet, zapisana siatka)
     grid_saved: bool = False                   # siatka z biblioteki (nie wykryta)
+    free: bool = False                         # arkusz spoza cięcia arkuszowego – narożniki nie są zszywane
 
     def __post_init__(self):
         self.frame = rc.order_corners(self.frame)
@@ -107,6 +110,15 @@ class BlockResult:
     gaps: list = field(default_factory=list)                # SeamGap
     outlier_sheets: list = field(default_factory=list)
     sheet_offset: list = field(default_factory=list)       # przesunięcie arkusza względem sąsiadów [m]
+    rigid: list = field(default_factory=list)               # arkusze usztywnione do afinicznych (ramka się wywijała)
+    qxx: list = field(default_factory=list)                 # na arkusz: blok macierzy kofaktorów parametrów (k×k)
+
+    def position_variance(self, i, pts):
+        """Wariancja położenia (suma obu składowych, m²) z kowariancji parametrów arkusza: σ₀²·tr(B·Q·Bᵀ)."""
+        if not self.qxx or not math.isfinite(self.sigma0):
+            return np.zeros(len(np.atleast_2d(pts)))
+        B = _basis(self.model, self.sheets[i], pts)
+        return np.einsum("nck,kl,ncl->n", B, self.qxx[i], B) * self.sigma0 ** 2
 
     def transform(self, i, pts):
         B = _basis(self.model, self.sheets[i], pts)
@@ -119,6 +131,15 @@ class BlockResult:
         g = [x.gap for x in self.corner_gaps()]
         return (float(np.mean(g)), float(np.max(g))) if g else (float("nan"), float("nan"))
 
+    def residual_variogram(self, unit_m=1.0):
+        """Wariogram reszt punktów dopasowania całego bloku (położenia w terenie, metry)."""
+        from . import math_engine as me
+        pts = [s.dst for s in self.sheets if len(s.src)]
+        v = [r for s, r in zip(self.sheets, self.gcp_residuals) if len(s.src)]
+        if not pts:
+            return None
+        return me.residual_variogram(np.vstack(pts) * unit_m, np.vstack(v) * unit_m)
+
     def footprint(self, i):
         return self.transform(i, rc.frame_ring(self.sheets[i].frame, 24))
 
@@ -126,13 +147,25 @@ class BlockResult:
 # ---------------------------------------------------------------------------
 #  Układ arkuszy
 # ---------------------------------------------------------------------------
+class _Affine:
+    """Wstępne wpasowanie afiniczne (same parametry, bez statystyk) – siatka arkuszy i bliskie narożniki."""
+
+    def __init__(self, P, c, s):
+        self.P, self.c, self.s = P, c, s
+
+    def predict(self, pts):
+        t = (np.atleast_2d(np.asarray(pts, float)) - self.c) / self.s
+        return np.column_stack([np.ones(len(t)), t]) @ self.P
+
+
 def _initial(sheet):
     if len(sheet.src) < 3:
         return None
-    try:
-        return me.fit_transform("affine", sheet.src, sheet.dst)
-    except me.EngineError:
-        return None
+    c = sheet.src.mean(axis=0)
+    s = float(np.sqrt(((sheet.src - c) ** 2).sum(axis=1).mean())) or 1.0
+    G = np.column_stack([np.ones(len(sheet.src)), (sheet.src - c) / s])
+    P, _res, rank, _sv = np.linalg.lstsq(G, sheet.dst, rcond=None)
+    return _Affine(P, c, s) if rank == 3 else None
 
 
 def detect_grid(sheets):
@@ -170,6 +203,121 @@ def nodes_from_grid(sheets):
     return nodes
 
 
+def paper_points(sheets):
+    """GCP wszystkich arkuszy w nominalnym układzie wydawnictwa: ramka arkusza (wiersz, kolumna) wpasowana afinicznie
+    w prostokąt siatki o proporcjach mediany ramek – usuwa deformację papieru i skanu arkusza, zostawia różnice skali
+    i obrotu treści (różne źródła kompilacji). Pomija arkusze bez siatki i „Bez zszycia”.
+    Zwraca (src n×2, dst n×2, indeks arkusza n, indeks punktu n)."""
+    used = [(i, s) for i, s in enumerate(sheets) if s.grid is not None and not s.free and len(s.src)]
+    if not used:
+        return np.zeros((0, 2)), np.zeros((0, 2)), np.zeros(0, int), np.zeros(0, int)
+    aspect = float(np.median([np.hypot(*np.subtract(s.frame[3], s.frame[0])) /
+                              max(np.hypot(*np.subtract(s.frame[1], s.frame[0])), 1e-12) for _i, s in used]))
+    W, H = 1000.0, 1000.0 * aspect
+    src, dst, si, pi = [], [], [], []
+    for i, s in used:
+        r, c = s.grid
+        cell = np.array([[c * W, -r * H], [(c + 1) * W, -r * H], [(c + 1) * W, -(r + 1) * H], [c * W, -(r + 1) * H]])
+        f = np.asarray(s.frame, float)
+        G = np.column_stack([np.ones(4), f])
+        P = np.linalg.lstsq(G, cell, rcond=None)[0]
+        src.append(np.column_stack([np.ones(len(s.src)), s.src]) @ P)
+        dst.append(s.dst)
+        si += [i] * len(s.src)
+        pi += list(range(len(s.src)))
+    return np.vstack(src), np.vstack(dst), np.array(si, int), np.array(pi, int)
+
+
+def shared_cells(sheets):
+    """Etykiety arkuszy (bez „Bez zszycia”) zajmujących to samo pole siatki – lista grup."""
+    cells = {}
+    for s in sheets:
+        if s.grid is not None and not s.free:
+            cells.setdefault(tuple(s.grid), []).append(s.label)
+    return [g for g in cells.values() if len(g) > 1]
+
+
+CORNER_TOL = 0.25                              # zszywane narożniki: do 25 % mediany boku arkusza
+SUSPECT_GAP = 0.14                             # podejrzana szczelina narożnika przed zszyciem
+
+
+class _UnionFind:
+    def __init__(self):
+        self.parent = {}
+
+    def find(self, a):
+        while self.parent.setdefault(a, a) != a:
+            self.parent[a] = self.parent[self.parent[a]]
+            a = self.parent[a]
+        return a
+
+    def union(self, a, b):
+        self.parent[self.find(a)] = self.find(b)
+
+    def groups(self):
+        out = {}
+        for key in list(self.parent):
+            out.setdefault(self.find(key), []).append(key)
+        return list(out.values())
+
+
+def _initial_corners(sheets):
+    """Narożniki ramek po wstępnym wpasowaniu afinicznym {arkusz: 4×2} i mediana boku arkusza."""
+    corners = {}
+    for i, s in enumerate(sheets):
+        f = _initial(s)
+        if f is not None:
+            corners[i] = f.predict(np.asarray(s.frame, float))
+    sides = [np.hypot(*(q[1] - q[0])) for q in corners.values()] + [np.hypot(*(q[3] - q[0])) for q in corners.values()]
+    return corners, (float(np.median(sides)) if sides else 0.0)
+
+
+def _link_close(uf, a, ca, b, cb, limit):
+    """Łączy narożniki dwóch arkuszy, które są dla siebie nawzajem najbliższe i bliższe niż limit."""
+    d = np.hypot(*(ca[:, None, :] - cb[None, :, :]).transpose(2, 0, 1))      # 4×4
+    for k in range(4):
+        m = int(np.argmin(d[k]))
+        if d[k, m] < limit and int(np.argmin(d[:, m])) == k:
+            uf.union((a, k), (b, m))
+
+
+def corner_nodes(sheets, tol=CORNER_TOL):
+    """Węzły zszycia: narożniki ramek, które po wstępnym wpasowaniu afinicznym każdego arkusza leżą blisko
+    siebie (< tol × mediana boku arkusza) – niezależnie od siatki, więc działa też dla arkuszy zachodzących
+    na siebie, przesuniętych o pół arkusza („cegiełka”) i źle przypisanych do siatki. Arkusz bez wstępnego
+    wpasowania (< 3 GCP) łączy się wg siatki (nodes_from_grid). Arkusze free (spoza cięcia arkuszowego, np.
+    w innej skali) nie są łączone wcale. Zwraca {węzeł: [(arkusz, narożnik)]}."""
+    corners, side = _initial_corners(sheets)
+    uf = _UnionFind()
+    keys = [i for i in sorted(corners) if not sheets[i].free]
+    for x, a in enumerate(keys):
+        for b in keys[x + 1:]:
+            _link_close(uf, a, corners[a], b, corners[b], tol * side)
+    for owners in nodes_from_grid(sheets).values():                          # arkusze bez wpasowania
+        owners = [o for o in owners if not sheets[o[0]].free]
+        for o in owners[1:]:
+            if o[0] not in corners or owners[0][0] not in corners:
+                uf.union(owners[0], o)
+    return {n: sorted(g) for n, g in enumerate(uf.groups()) if len(g) > 1}
+
+
+def suspect_corner_links(sheets, nodes=None, tol=SUSPECT_GAP):
+    """Zszyte narożniki, które po wstępnym wpasowaniu są podejrzanie daleko (> tol × mediana boku) – zwykle
+    arkusz spoza cięcia arkuszowego (inna skala, arkusz pośredni). [(i, j, szczelina)] od największej."""
+    corners, side = _initial_corners(sheets)
+    nodes = corner_nodes(sheets) if nodes is None else nodes
+    out = []
+    for owners in nodes.values():
+        for x in range(len(owners)):
+            for y in range(x + 1, len(owners)):
+                (ia, ka), (ib, kb) = owners[x], owners[y]
+                if ia in corners and ib in corners:
+                    g = float(np.hypot(*(corners[ia][ka] - corners[ib][kb])))
+                    if g > tol * side:
+                        out.append((ia, ib, g))
+    return sorted(out, key=lambda t: -t[2])
+
+
 def ties_from_uids(sheets):
     """Punkty biblioteki wskazane na dwóch arkuszach → punkty wiążące (ia, pa, ib, pb, nazwa)."""
     where = {}
@@ -199,7 +347,7 @@ def _pair_rows(model, sheets, offs, P, ia, pa, ib, pb):
     return rows
 
 
-def _design(model, sheets, ties, nodes, seam_weight, tie_weight):
+def _design(model, sheets, ties, nodes, seam_weight, tie_weight, rigid=()):
     k = BLOCK_MODELS[model]
     offs = [i * k for i in range(len(sheets))]
     P = k * len(sheets)
@@ -226,72 +374,183 @@ def _design(model, sheets, ties, nodes, seam_weight, tie_weight):
             b.append(np.zeros(2))
             p.append(np.full(2, seam_weight))
             tag += [("seam", 0, 0)] * 2
+    if model == "bilinear":
+        for i in rigid:                        # człon x·y = 0 – arkusz afiniczny
+            rows = np.zeros((2, P))
+            rows[0, offs[i] + 3] = rows[1, offs[i] + 7] = 1.0
+            A.append(rows)
+            b.append(np.zeros(2))
+            p.append(np.full(2, RIGID_WEIGHT))
+            tag += [("rigid", i, 0)] * 2
     return np.vstack(A), np.concatenate(b), np.concatenate(p), tag, offs, corners
 
 
+def quad_folded(quad, frame):
+    """Czworokąt ramki w terenie wklęsły, zawęźlony albo odwrócony względem ramki na skanie – odwzorowanie
+    biliniowe przestaje być różnowartościowe (linia cięcia przecina samą siebie)."""
+    def cross(q):
+        q = np.asarray(q, float)
+        e = np.roll(q, -1, axis=0) - q
+        return e[:, 0] * np.roll(e[:, 1], -1) - e[:, 1] * np.roll(e[:, 0], -1)
+    c, f = cross(quad), cross(frame)
+    sign = np.sign(f[0])
+    return not (np.all(np.isfinite(c)) and np.all(np.sign(c) == sign) and np.all(np.sign(f) == sign))
+
+
+def folded_sheets(res, quads=None):
+    """Indeksy arkuszy, których ramka po transformacji się wywija (quads – np. czworokąty węzłów)."""
+    return [i for i, s in enumerate(res.sheets)
+            if quad_folded(quads[i] if quads is not None else res.transform(i, s.frame), s.frame)]
+
+
+def quad_skew(quad):
+    """Odchylenie czworokąta od równoległoboku: |q0 − q1 + q2 − q3| / średnia przekątna (człon x·y modelu
+    biliniowego widoczny w narożnikach; 0 – transformacja afiniczna)."""
+    q = np.asarray(quad, float)
+    diag = 0.5 * (np.hypot(*(q[2] - q[0])) + np.hypot(*(q[3] - q[1])))
+    return float(np.hypot(*(q[0] - q[1] + q[2] - q[3])) / diag) if diag > 0 else float("inf")
+
+
+def _stretched_sheets(probe, A, b, p, N, x, offs, rigid):
+    """Arkusze rozciągnięte ekstrapolacją: ramka mocno odchylona od równoległoboku (> STRETCH_SKEW), a człon x·y
+    nieistotny statystycznie (|t| < TWIST_T dla obu współrzędnych) – np. wszystkie punkty w jednym rogu arkusza."""
+    cand = [i for i, s in enumerate(probe.sheets)
+            if i not in rigid and quad_skew(probe.transform(i, s.frame)) > STRETCH_SKEW]
+    if not cand:
+        return []
+    v = A @ x - b
+    red = int((p > 0).sum()) - len(x)
+    if red <= 0:
+        return []
+    s0 = math.sqrt(float((p * v * v).sum()) / red)
+    Q = np.linalg.inv(N)
+    out = []
+    for i in cand:
+        o = offs[i]
+        t = [abs(x[o + j]) / (s0 * math.sqrt(Q[o + j, o + j])) if Q[o + j, o + j] > 0 else 0.0 for j in (3, 7)]
+        if max(t) < TWIST_T:
+            out.append(i)
+    return out
+
+
+def _solve(model, sheets, ties, nodes, seam_weight, tie_weight, rigid=()):
+    """Układ i rozwiązanie. W modelu biliniowym arkusz, którego ramka się wywija albo jest rozciągnięta
+    ekstrapolacją (za mało punktów, np. wszystkie przy jednej krawędzi czy w jednym rogu), dostaje warunek
+    x·y = 0 (staje się afiniczny) i układ jest liczony ponownie."""
+    rigid = list(rigid)
+    k = BLOCK_MODELS[model]
+    while True:
+        A, b, p, tag, offs, corners = _design(model, sheets, ties, nodes, seam_weight, tie_weight, rigid)
+        N = A.T @ (A * p[:, None])
+        _check_determined(N)
+        x = np.linalg.solve(N, A.T @ (b * p))
+        if model != "bilinear":
+            break
+        probe = BlockResult(model, seam_weight, sheets, [x[o:o + k] for o in offs])
+        new = [i for i in folded_sheets(probe) if i not in rigid]
+        if not new:
+            new = _stretched_sheets(probe, A, b, p, N, x, offs, rigid)
+        if not new:
+            break
+        rigid += new
+    return A, b, p, tag, offs, corners, N, x, sorted(rigid)
+
+
 def adjust(sheets, model="bilinear", seam_weight=None, ties=None, nodes=None, tie_weight=TIE_WEIGHT, unit_m=1.0,
-           check_sheets=True):
+           check_sheets=True, rigid=()):
     """Wyrównanie blokowe. seam_weight=None – z domyślnej pozycji suwaka; ties/nodes=None – z uid i siatki.
     check_sheets – test arkusza odstającego (każdy arkusz przewidziany z pozostałych)."""
     if model not in BLOCK_MODELS:
         raise BlockError(f"unknown model {model}")
     seam_weight = slider_to_weight(SEAM_SLIDER_DEFAULT) if seam_weight is None else float(seam_weight)
     ties = ties_from_uids(sheets) if ties is None else ties
-    nodes = nodes_from_grid(sheets) if nodes is None else nodes
-    A, b, p, tag, offs, corners = _design(model, sheets, ties, nodes, seam_weight, tie_weight)
-    N = A.T @ (A * p[:, None])
-    if np.linalg.matrix_rank(N) < N.shape[0]:
-        raise BlockError("układ nieoznaczony – arkusz bez punktów dopasowania, punktów wiążących i sąsiadów")
+    nodes = corner_nodes(sheets) if nodes is None else nodes
+    A, b, p, tag, offs, corners, N, _x, rigid = _solve(model, sheets, ties, nodes, seam_weight, tie_weight, rigid)
     Qxx = np.linalg.inv(N)
     x = Qxx @ (A.T @ (b * p))
     k = BLOCK_MODELS[model]
-    res = BlockResult(model, seam_weight, sheets, [x[o:o + k] for o in offs])
+    res = BlockResult(model, seam_weight, sheets, [x[o:o + k] for o in offs], rigid=rigid,
+                      qxx=[Qxx[o:o + k, o:o + k] for o in offs])
     _statistics(res, A, b, p, tag, Qxx, x, unit_m)
     res.ties = ties
     _gaps(res, corners, ties)
     if check_sheets:
-        res.sheet_offset = sheet_offsets(sheets, model, seam_weight, ties, nodes, tie_weight, unit_m)
-        res.outlier_sheets = find_outlier_sheets(sheets, res.sheet_offset, res.sheet_rmse, model, seam_weight, ties,
-                                                 nodes, tie_weight, unit_m)
+        lo = LeaveOut(res, A, b, p, tag, Qxx, x, offs)
+        res.sheet_offset = sheet_offsets(lo, seam_weight, ties, unit_m)
+        res.outlier_sheets = find_outlier_sheets(lo, res.sheet_offset, res.sheet_rmse, unit_m)
     return res
 
 
-def _offset(sheets, i, removed, model, seam_weight, ties, nodes, tie_weight, unit_m):
-    """Średnie przesunięcie GCP arkusza i względem położenia przewidzianego bez punktów arkuszy `removed`."""
-    s = sheets[i]
-    if not len(s.src):
-        return float("nan")
-    reduced = list(sheets)
-    for k in removed:
-        t = sheets[k]
-        reduced[k] = BlockSheet(t.key, t.label, t.frame, np.zeros((0, 2)), np.zeros((0, 2)), grid=t.grid)
+def _check_determined(N):
+    """Układ normalny dodatnio określony (Cholesky – szybciej niż rząd macierzy z SVD); inaczej BlockError."""
     try:
-        r = adjust(reduced, model, seam_weight, ties, nodes, tie_weight, unit_m, check_sheets=False)
-    except BlockError:
-        return float("nan")
-    d = (r.transform(i, s.src) - s.dst).mean(axis=0)
-    return float(np.hypot(*d)) * unit_m
+        L = np.linalg.cholesky(N)
+    except np.linalg.LinAlgError:
+        L = None
+    d = np.abs(np.diag(L)) if L is not None else None
+    if d is None or d.min() <= 1e-9 * d.max():
+        raise BlockError("układ nieoznaczony – arkusz bez punktów dopasowania, punktów wiążących i sąsiadów")
 
 
-def sheet_offsets(sheets, model, seam_weight, ties, nodes, tie_weight=TIE_WEIGHT, unit_m=1.0):
+class LeaveOut:
+    """Wyrównanie z pominiętymi punktami wybranych arkuszy – bez ponownego rozwiązywania układu: poprawka
+    Woodbury’ego do rozwiązania pełnego, x' = x − Q·Aᵣᵀ·(Aᵣ·Q·Aᵣᵀ − Pᵣ⁻¹)⁻¹·(Aᵣ·x − bᵣ), gdzie r – wiersze
+    punktów pomijanych arkuszy. Macierz w nawiasie ma rozmiar 2 × liczba pomijanych punktów (kilkadziesiąt),
+    więc test arkusza odstającego kosztuje ułamek sekundy także przy kilkudziesięciu arkuszach."""
+
+    def __init__(self, res, A, b, p, tag, Qxx, x, offs):
+        self.res, self.A, self.b, self.p, self.Qxx, self.x, self.offs = res, A, b, p, Qxx, x, offs
+        self.rows = {}
+        for row, (kind, i, _j) in enumerate(tag):
+            if kind == "gcp":
+                self.rows.setdefault(i, []).append(row)
+
+    def params(self, removed):
+        r = [row for i in removed for row in self.rows.get(i, [])]
+        if not r:
+            return self.x
+        Ar = self.A[r]
+        QA = self.Qxx @ Ar.T
+        M = Ar @ QA - np.diag(1.0 / self.p[r])
+        try:
+            if np.linalg.cond(M) > 1e12:
+                return None                     # bez tych punktów układ nieoznaczony
+            return self.x - QA @ np.linalg.solve(M, Ar @ self.x - self.b[r])
+        except np.linalg.LinAlgError:
+            return None
+
+    def offset(self, i, removed, unit_m=1.0):
+        """Średnie przesunięcie GCP arkusza i względem położenia przewidzianego bez punktów arkuszy removed [m]."""
+        s = self.res.sheets[i]
+        if not len(s.src):
+            return float("nan")
+        x = self.params(removed)
+        if x is None:
+            return float("nan")
+        k = BLOCK_MODELS[self.res.model]
+        B = _basis(self.res.model, s, s.src)
+        pred = np.einsum("nck,k->nc", B, x[self.offs[i]:self.offs[i] + k])
+        return float(np.hypot(*(pred - s.dst).mean(axis=0))) * unit_m
+
+
+def sheet_offsets(lo, seam_weight, ties, unit_m=1.0):
     """Średnie przesunięcie GCP arkusza względem jego położenia przewidzianego z pozostałych arkuszy
     (punkty arkusza pominięte, warunki zszycia i punkty wiążące zostają) [m]; nan – arkusz bez punktów
     albo bez połączenia z sąsiadami."""
+    n = len(lo.res.sheets)
     if seam_weight <= 0 and not ties:
-        return [float("nan")] * len(sheets)
-    return [_offset(sheets, i, [i], model, seam_weight, ties, nodes, tie_weight, unit_m) for i in range(len(sheets))]
+        return [float("nan")] * n
+    return [lo.offset(i, [i], unit_m) for i in range(n)]
 
 
-def find_outlier_sheets(sheets, offsets, rmse, model, seam_weight, ties, nodes, tie_weight=TIE_WEIGHT, unit_m=1.0,
-                        factor=3.0):
+def find_outlier_sheets(lo, offsets, rmse, unit_m=1.0, factor=3.0):
     """Arkusze odstające, wykrywane po kolei: kandydat o największym przesunięciu jest odstający, gdy przekracza
     factor × max(mediana przesunięć pozostałych arkuszy policzonych BEZ kandydata, RMSE kandydata)."""
     out = []
     good = [i for i, o in enumerate(offsets) if math.isfinite(o)]
     while len(good) - len(out) >= 3 and len(out) < max(1, len(good) // 3):
         cand = max((i for i in good if i not in out), key=lambda i: offsets[i])
-        others = [_offset(sheets, j, [j, cand] + out, model, seam_weight, ties, nodes, tie_weight, unit_m)
-                  for j in good if j != cand and j not in out]
+        others = [lo.offset(j, [j, cand] + out, unit_m) for j in good if j != cand and j not in out]
         others = [o for o in others if math.isfinite(o)]
         if not others:
             break
@@ -347,12 +606,28 @@ def _gaps(res, corners, ties):
     res.gaps = out
 
 
-def tradeoff(sheets, model="bilinear", positions=(0, 25, 40, 50, 60, 75, 90, 100), unit_m=1.0, **kw):
-    """Krzywa „RMSE ↔ szczelina”: [(pozycja suwaka, waga, RMSE, szczelina średnia, maks.)] [m]."""
+def _fit_light(sheets, model, seam_weight, ties, nodes, tie_weight=TIE_WEIGHT, unit_m=1.0):
+    """Parametry, RMSE punktów i szczeliny – bez kowariancji (krzywa RMSE ↔ szczelina)."""
+    A, b, p, tag, offs, corners, _N, x, rigid = _solve(model, sheets, ties, nodes, seam_weight, tie_weight)
+    k = BLOCK_MODELS[model]
+    res = BlockResult(model, seam_weight, sheets, [x[o:o + k] for o in offs], rigid=rigid)
+    v = A @ x - b
+    rows = [r for r, (kind, _i, _j) in enumerate(tag) if kind == "gcp"]
+    res.rmse = float(np.sqrt((v[rows] ** 2).sum() / max(len(rows) // 2, 1))) * unit_m if rows else float("nan")
+    _gaps(res, corners, ties)
+    return res
+
+
+def tradeoff(sheets, model="bilinear", positions=(0, 25, 40, 50, 60, 75, 90, 100), unit_m=1.0, ties=None, nodes=None,
+             tie_weight=TIE_WEIGHT):
+    """Krzywa „RMSE ↔ szczelina”: [(pozycja suwaka, waga, RMSE, szczelina średnia, maks.)] [m].
+    Same parametry i reszty (bez kowariancji i testu arkuszy), węzły i punkty wiążące liczone raz."""
+    ties = ties_from_uids(sheets) if ties is None else ties
+    nodes = corner_nodes(sheets) if nodes is None else nodes
     out = []
     for pos in positions:
         try:
-            r = adjust(sheets, model, slider_to_weight(pos), unit_m=unit_m, **kw)
+            r = _fit_light(sheets, model, slider_to_weight(pos), ties, nodes, tie_weight, unit_m)
         except BlockError:
             continue
         g_mean, g_max = r.gap_stats()
@@ -387,12 +662,24 @@ def sheets_from_library(lib, map_id, current=None):
         dst = [to_lib(ln.ref_x, ln.ref_y) if to_lib else (ln.ref_x, ln.ref_y) for ln in use]
         label = a.sheet or f"#{a.analysis_id}"
         sheets.append(BlockSheet(a.analysis_id, label, frame, [(ln.x_old, ln.y_old) for ln in use], dst,
-                                 [ln.uid or "" for ln in use], [ln.name or "" for ln in use], analysis=a))
+                                 [ln.uid or "" for ln in use], [ln.name or "" for ln in use], analysis=a,
+                                 free=bool(getattr(a, "free_corners", None))))
     grid = detect_grid(sheets)
+    saved = {i: (s.analysis.grid_row, s.analysis.grid_col) for i, s in enumerate(sheets)
+             if s.analysis.grid_row is not None and s.analysis.grid_col is not None}
+    shift = _grid_shift(grid, saved)
     for i, s in enumerate(sheets):
-        a = s.analysis
-        if a.grid_row is not None and a.grid_col is not None:
-            s.grid, s.grid_saved = (a.grid_row, a.grid_col), True
-        else:
-            s.grid = grid.get(i)
+        if i in saved:
+            s.grid, s.grid_saved = saved[i], True
+        elif i in grid:
+            s.grid = (grid[i][0] + shift[0], grid[i][1] + shift[1])
     return sheets, skipped
+
+
+def _grid_shift(detected, saved):
+    """Przesunięcie (wiersz, kolumna) wykrytej siatki względem zapisanej – najczęstsza różnica dla arkuszy, które
+    mają oba położenia (siatka wykryta na nowo, gdy doszły arkusze, zaczyna się od innego wiersza/kolumny)."""
+    diffs = [(saved[i][0] - detected[i][0], saved[i][1] - detected[i][1]) for i in saved if i in detected]
+    if not diffs:
+        return (0, 0)
+    return max(set(diffs), key=diffs.count)

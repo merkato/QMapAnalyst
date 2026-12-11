@@ -236,6 +236,33 @@ def _moran_section(moran):
     return h
 
 
+def _variogram_text(kind):
+    if kind == "random":
+        return tr("Błąd głównie losowy (duży efekt samorodka) – typowy dla szkicu ze stolika i odczytu położeń; "
+                  "model wyższego rzędu niewiele da.")
+    if kind == "systematic":
+        return tr("Błąd skorelowany przestrzennie – sąsiednie punkty przesunięte podobnie (zniekształcone bloki, "
+                  "różne źródła kompilacji, deformacja papieru). Korekcja lokalna (TPS) i rekonstrukcja kompilacji "
+                  "mają sens; zasięg wskazuje wielkość takich bloków.")
+    return tr("Błąd częściowo losowy, częściowo skorelowany przestrzennie.")
+
+
+def variogram_section(vg, unit="m"):
+    """Wariogram reszt: samorodek, próg, zasięg, interpretacja."""
+    if not vg:
+        return []
+    rows = [
+        (tr("Efekt samorodka c₀ / próg c₀ + c₁"), f"{fmt(math.sqrt(vg['nugget']), 1, unit)} / {fmt(math.sqrt(vg['sill']), 1, unit)} "
+         f"<span class='muted'>({tr('jako odchylenie na składową')})</span>"),
+        (tr("Udział samorodka"), f"{fmt(vg['nugget_ratio'] * 100, 0)} %"),
+        (tr("Zasięg praktyczny"), fmt(vg["range"], 0, unit) if vg["psill"] > 0 else "–"),
+        (tr("Mediana odległości do najbliższego punktu"), fmt(vg["nn_dist"], 0, unit)),
+    ]
+    cls = "warn" if vg["kind"] == "systematic" else "note"
+    return [f"<h3>{tr('Wariogram reszt')}</h3>", _kv(rows),
+            f"<div class='{cls}'>{escape(_variogram_text(vg['kind']))}</div>"]
+
+
 def analysis_html(ctx: dict, colors: dict) -> str:
     """ctx: fit, comparison, distortion, moran, n_total, crs_label, dpi, labels (id punktów)."""
     fit = ctx["fit"]
@@ -262,9 +289,25 @@ def analysis_html(ctx: dict, colors: dict) -> str:
     h += _comparison_section(ctx.get("comparison") or [])
     h += _distortion_section(ctx.get("distortion"), dpi, mpu)
     h += _moran_section(ctx.get("moran"))
+    h += variogram_section(ctx.get("variogram"))
+    if ctx.get("compilation") is not None:
+        from .compilation import REGION_COLORS
+        h.append(compilation_html(ctx["compilation"], colors, "m", REGION_COLORS, with_css=False))
     if ctx.get("projection_html"):
         h.append(ctx["projection_html"])
     return "".join(h)
+
+
+def _unit_label(est_or_c):
+    return "m" if getattr(est_or_c, "unit", "px") == "m" else "px"
+
+
+def _series_rows(est):
+    s = est.series
+    if not s:
+        return []
+    return [(tr("Seria"), tr("{n} arkuszy, warunki zszycia narożników: {seams}, punkty wiążące: {ties}, waga zszycia w = {w}").format(
+        n=len(s["sheets"]), seams=s["seams"], ties=s["ties"], w=num(s["seam_weight"], 3)))]
 
 
 def projection_summary_html(est, dpi: float, colors: dict, with_css=False) -> str:
@@ -287,15 +330,23 @@ def projection_summary_html(est, dpi: float, colors: dict, with_css=False) -> st
     rows = [(tr("Zasięg punktów"),
              f"λ {fmt(est.lon_range[0], 2)}° … {fmt(est.lon_range[1], 2)}°, φ {fmt(est.lat_range[0], 2)}° … {fmt(est.lat_range[1], 2)}°"),
             (tr("Dopasowanie"), tr("afiniczne (z anizotropią papieru)") if est.fit_mode == "affine" else tr("Helmerta (przez podobieństwo)"))]
+    rows += _series_rows(est)
+    if est.boot_runs:
+        rows.append((tr("Bootstrap"), tr("{n} losowań punktów ze zwracaniem").format(n=est.boot_runs)))
     h.append(_kv(rows))
+    metric = est.unit == "m"
     h.append("<table width='100%'><tr>"
-             f"<th>{tr('Odwzorowanie')}</th><th>σ₀ [px]</th><th>ΔAICc</th><th>{tr('waga')}</th><th>{tr('skala')}</th></tr>")
+             f"<th>{tr('Odwzorowanie')}</th><th>σ₀ [{_unit_label(est)}]</th><th>ΔAICc</th><th>{tr('waga')}</th>"
+             + (f"<th>{tr('bootstrap')}</th>" if est.boot_runs else "")
+             + ("" if metric else f"<th>{tr('skala')}</th>") + "</tr>")
     for c in est.candidates[:8]:
         cls = " class='good'" if c is best else ""
         label = escape(tr(c.name)) + (f" <i>{tr('(hipoteza)')}</i>" if c.is_hypothesis else "")
+        boot = (f"<td class='n'>{fmt(c.boot_share * 100, 0)}%</td>" if np.isfinite(c.boot_share) else "<td class='n'>–</td>") \
+            if est.boot_runs else ""
+        scale = "" if metric else f"<td class='n'>{fmt_scale(c.scale_denominator(dpi))}</td>"
         h.append(f"<tr><td{cls}>{label}</td><td class='n'>{fmt(c.sigma0_px, 2)}</td>"
-                 f"<td class='n'>{fmt(c.delta_aicc, 1)}</td><td class='n'>{fmt(c.weight * 100, 1)}%</td>"
-                 f"<td class='n'>{fmt_scale(c.scale_denominator(dpi))}</td></tr>")
+                 f"<td class='n'>{fmt(c.delta_aicc, 1)}</td><td class='n'>{fmt(c.weight * 100, 1)}%</td>{boot}{scale}</tr>")
     h.append("</table>")
     for m in est.messages:
         h.append(f"<div class='warn'>⚠ {escape(message_text(m))}</div>")
@@ -303,13 +354,20 @@ def projection_summary_html(est, dpi: float, colors: dict, with_css=False) -> st
 
 
 def _candidate_summary(c, dpi):
-    sig_mm = c.sigma0_px * 25.4 / dpi if dpi > 0 else float("nan")
-    rows = [
-        (tr("Błąd średni σ₀"), f"{fmt(c.sigma0_px, 2)} px · {fmt(sig_mm, 2)} mm @ {num(dpi, 0)} DPI"),
-        ("ΔAICc / " + tr("waga Akaike"), f"{fmt(c.delta_aicc, 2)} / {fmt(c.weight * 100, 1)} %"),
-        (tr("Skala w środku obszaru punktów"), fmt_scale(c.scale_denominator(dpi))),
-    ]
-    if not c.is_reference:
+    if c.unit == "m":
+        rows = [(tr("Błąd średni σ₀"), fmt(c.sigma0_px, 1, "m")),
+                (tr("RMSE punktów dopasowania"), fmt(c.rmse, 1, "m")),
+                ("ΔAICc / " + tr("waga Akaike"), f"{fmt(c.delta_aicc, 2)} / {fmt(c.weight * 100, 1)} %")]
+    else:
+        sig_mm = c.sigma0_px * 25.4 / dpi if dpi > 0 else float("nan")
+        rows = [
+            (tr("Błąd średni σ₀"), f"{fmt(c.sigma0_px, 2)} px · {fmt(sig_mm, 2)} mm @ {num(dpi, 0)} DPI"),
+            ("ΔAICc / " + tr("waga Akaike"), f"{fmt(c.delta_aicc, 2)} / {fmt(c.weight * 100, 1)} %"),
+            (tr("Skala w środku obszaru punktów"), fmt_scale(c.scale_denominator(dpi))),
+        ]
+    if np.isfinite(c.boot_share):
+        rows.append((tr("Zwycięstwa w bootstrapie"), f"{fmt(c.boot_share * 100, 0)} %"))
+    if not c.is_reference and c.A is not None:
         k = c.local_scale_factor()
         if np.isfinite(k) and abs(k - 1.0) > 0.005:
             rows.append((tr("Skala główna odwzorowania") + f" <span class='muted'>(k = {fmt(k, 4)})</span>",
@@ -327,6 +385,22 @@ def _param_value(k, v, s):
     return val
 
 
+def _interval_text(c, k):
+    """Przedziały 95 %: z profilu wiarygodności i percentylowy z bootstrapu."""
+    parts = []
+    ci = c.params_ci_deg.get(k)
+    if ci:
+        lo, hi, o_lo, o_hi = ci
+        a = ("≤ " if o_lo else "") + fmt(lo, 2) + "°"
+        b = ("≥ " if o_hi else "") + fmt(hi, 2) + "°"
+        cls = "bad" if (o_lo or o_hi) else "muted"
+        parts.append(f"<span class='{cls}'>{tr('profil')} 95 %: {a} … {b}</span>")
+    bc = c.boot_ci_deg.get(k)
+    if bc:
+        parts.append(f"<span class='muted'>{tr('bootstrap')} 95 %: {fmt(bc[0], 2)}° … {fmt(bc[1], 2)}°</span>")
+    return ("<br>" + " · ".join(parts)) if parts else ""
+
+
 def _candidate_params(c):
     # tylko parametry wpływające na kształt siatki: dopasowane albo ustalone w hipotezie
     keys = list(hypothesis_params(c.key)) if c.is_hypothesis else list(c.params_std_deg)
@@ -339,13 +413,31 @@ def _candidate_params(c):
         label = tr(PARAM_LABELS.get(k, k))
         if s is None:
             label += f" <span class='muted'>({tr('ustalony')})</span>"
-        rows.append((label, _param_value(k, v, s)))
+        rows.append((label, _param_value(k, v, s) + _interval_text(c, k)))
     h = [f"<h3>{tr('Parametry odwzorowania')}</h3>", _kv(rows)]
+    if c.params_ci_deg or c.boot_ci_deg:
+        h.append(f"<div class='note'>{tr('Przedział z profilu wiarygodności: wartości parametru, przy których dopasowanie (z pozostałymi parametrami dobranymi na nowo) nie jest istotnie gorsze od najlepszego. Uwzględnia nieliniowość, więc bywa niesymetryczny; „≤”/„≥” – brak granicy w zakresie przeszukiwania, parametr praktycznie niewyznaczony. Przedział z bootstrapu: rozrzut parametru przy losowaniu punktów ze zwracaniem.')}</div>")
+    if c.alternatives:
+        alts = "; ".join(", ".join(f"{escape(tr(PARAM_LABELS.get(k, k)))} = {fmt(v, 2)}°" for k, v in alt.items())
+                         + f" (ΔAICc {fmt(d, 1)})" for alt, d in c.alternatives)
+        h.append(f"<div class='warn'>{tr('Inne, prawie równie dobre rozwiązanie')}: {alts}</div>")
     if "lon0" in c.params_deg and ("lon0" in c.params_std_deg or c.is_hypothesis):
         pm = prime_meridian_variants(c.params_deg["lon0"])
         txt = ", ".join(f"{escape(tr(n))}: {fmt(v, 2)}°" for n, v in pm)
         h.append(f"<div class='note'>{tr('λ₀ względem historycznych południków zerowych')}: {txt}</div>")
     return h
+
+
+def _sheet_section(c, est):
+    """Seria: arkusze najgorzej pasujące do odwzorowania."""
+    if not est or not est.series or not c.sheet_rmse:
+        return []
+    pairs = sorted(((r, lab) for r, lab in zip(c.sheet_rmse, est.series["sheets"]) if np.isfinite(r)), reverse=True)
+    if not pairs:
+        return []
+    rows = "".join(f"<tr><td>{escape(str(lab))}</td><td class='n'>{fmt(r, 1)}</td></tr>" for r, lab in pairs)
+    return [f"<h3>{tr('RMSE arkuszy')}</h3>",
+            f"<table><tr><th>{tr('Arkusz')}</th><th>RMSE [m]</th></tr>{rows}</table>"]
 
 
 def _hypothesis_verdict(delta):
@@ -360,14 +452,16 @@ def _hypothesis_section(c, est):
     free = est.free_fit(c.key)
     rows = []
     if free is not None and np.isfinite(free.sigma0_px):
-        rows.append((tr("σ₀ swobodnego dopasowania tego odwzorowania"), f"{fmt(free.sigma0_px, 2)} px"))
+        rows.append((tr("σ₀ swobodnego dopasowania tego odwzorowania"), f"{fmt(free.sigma0_px, 2)} {_unit_label(free)}"))
         rows.append((tr("ΔAICc hipoteza − swobodne dopasowanie"), fmt(c.aicc - free.aicc, 1)))
         if free.params_deg:
             txt = ", ".join(f"{escape(tr(PARAM_LABELS.get(k, k)))} = {_param_value(k, v, None)}"
                             for k, v in free.params_deg.items() if k in free.params_std_deg)
             rows.append((tr("Parametry swobodnego dopasowania"), txt or "–"))
+    note = tr("Parametry ustalone – dopasowano tylko transformacje arkuszy do wspólnej siatki odwzorowania.") if est.series \
+        else tr("Parametry ustalone – dopasowano tylko położenie, skalę i obrót siatki względem skanu. Porównaj siatkę hipotezy z podziałką ramki mapy.")
     return [f"<h3>{tr('Ocena hipotezy')}</h3>", _kv(rows), _hypothesis_verdict(c.delta_aicc),
-            f"<div class='note'>{tr('Parametry ustalone – dopasowano tylko położenie, skalę i obrót siatki względem skanu. Porównaj siatkę hipotezy z podziałką ramki mapy.')}</div>"]
+            f"<div class='note'>{note}</div>"]
 
 
 def candidate_html(c, est, dpi: float, colors: dict, with_css=True, show_messages=True) -> str:
@@ -381,7 +475,179 @@ def candidate_html(c, est, dpi: float, colors: dict, with_css=True, show_message
         h += _hypothesis_section(c, est)
     if show_messages and est and est.messages and c is est.best:
         h += [f"<div class='warn'>⚠ {escape(message_text(m))}</div>" for m in est.messages]
+    h += _sheet_section(c, est)
+    if est is not None and est.series:
+        h.append(f"<div class='note'>{tr('Seria: jedna siatka odwzorowania dla wszystkich arkuszy, każdy arkusz z własną transformacją, sąsiednie arkusze związane wspólnymi narożnikami ramek i punktami wiążącymi. Reszty w metrach w terenie.')}</div>")
     h.append(f"<div class='note'>{tr('Obliczenia na sferze; współrzędne geograficzne punktów wyznaczone z układu odniesienia projektu.')}</div>")
+    return "".join(h)
+
+
+# ---------------------------------------------------------------------------
+#  Kształt siatki narysowanej na mapie (graticule.analyze)
+# ---------------------------------------------------------------------------
+def _graticule_class(cls):
+    return {
+        "cylindrical": tr("walcowe – południki i równoleżniki to proste równoległe"),
+        "trapezoidal": tr("trapezowe – równoleżniki proste równoległe, południki zbieżne"),
+        "pseudocylindrical": tr("pseudowalcowe – równoleżniki proste równoległe, południki zakrzywione"),
+        "conic": tr("stożkowe – równoleżniki to łuki współśrodkowe, południki proste zbieżne w ich środku"),
+        "bonne": tr("Bonne'a (pseudostożkowe) – równoleżniki to łuki współśrodkowe, południki zakrzywione"),
+        "polyconic": tr("wielostożkowe lub poprzeczne – równoleżniki to łuki niewspółśrodkowe"),
+    }.get(cls, tr("nierozpoznany układ linii"))
+
+
+def _family_text(fam):
+    if not fam.n_lines:
+        return "–"
+    if fam.shape == "straight":
+        lay = {"parallel": tr("proste równoległe"), "concurrent": tr("proste zbieżne"),
+               "irregular": tr("proste o nieregularnym układzie"), "single": tr("jedna prosta")}.get(fam.layout, fam.layout)
+    else:
+        lay = {"concentric": tr("łuki współśrodkowe"), "nonconcentric": tr("łuki niewspółśrodkowe"),
+               "single": tr("jeden łuk")}.get(fam.layout, fam.layout)
+    return tr("{n} linii: {lay} (zakrzywionych {c} z {t} testowalnych)").format(
+        n=fam.n_lines, lay=lay, c=fam.curved_lines, t=fam.testable_lines)
+
+
+def _graticule_note(code, p):
+    if code == "one_family":
+        return tr("Narysuj linie obu rodzin – południki i równoleżniki.")
+    if code == "untestable":
+        return tr("Żadnej linii nie da się sprawdzić pod kątem krzywizny – wskaż co najmniej 4 punkty na linii, rozłożone na całej jej długości.")
+    if code == "unknown":
+        return tr("Układ linii nie pasuje do żadnej klasy odwzorowań – sprawdź oznaczenia linii lub dodaj dłuższe linie.")
+    if code == "apex_mismatch":
+        return tr("Wierzchołek południków nie pokrywa się ze środkiem łuków równoleżników ({p} % promienia) – możliwe odwzorowanie pseudostożkowe lub niedokładny rysunek.").format(p=fmt(p["pct"], 0))
+    if code == "small_extent":
+        return tr("Mały zasięg siatki ({e}°) – krzywizna linii może być niewidoczna; klasyfikacja jako proste jest niepewna.").format(e=fmt(p["ext"], 1))
+    return code
+
+
+def _spacing_text(name):
+    return {"equidistant": tr("równe (walcowe równoodległościowe)"), "mercator": tr("rosnące ku biegunom (Mercator)"),
+            "equal_area": tr("malejące ku biegunom (walcowe równopolowe)")}.get(name, name)
+
+
+def _graticule_params(p):
+    rows = []
+    if "lat1" in p:
+        rows.append((tr("Równoleżnik standardowy φ₁"), f"{fmt(p['lat1'], 2)}°"))
+    if "lat2" in p:
+        rows.append((tr("Drugi równoleżnik standardowy φ₂"), f"{fmt(p['lat2'], 2)}°"))
+    if "n" in p:
+        rows.append((tr("Stała stożka n"), fmt(p["n"], 3)))
+    if "lat1_tangent" in p:
+        rows.append((tr("Równoleżnik styczności (stożek styczny)"), f"{fmt(p['lat1_tangent'], 2)}°"))
+    if "equal_spacing" in p:
+        rows.append((tr("Odstępy równoleżników"), tr("równe – odwzorowanie równoodległościowe wzdłuż południków")
+                     if p["equal_spacing"] else tr("nierówne – stożek wiernokątny lub równopolowy")))
+    if "spacing" in p:
+        rows.append((tr("Odstępy równoleżników"), _spacing_text(p["spacing"])))
+    if "aspect" in p:
+        rows.append((tr("Stosunek boków oczka (Δx/Δy)"), fmt(p["aspect"], 3)))
+    if "central_meridian" in p:
+        rows.append((tr("Południk osiowy (prosty)"), f"{fmt(p['central_meridian'], 2)}°"))
+    return rows
+
+
+def graticule_html(res, colors, names=None) -> str:
+    """Wynik analizy kształtu siatki narysowanej na skanie. names: klucz odwzorowania → nazwa."""
+    names = names or {}
+    h = [_css(colors), f"<h2>{tr('Kształt siatki narysowanej na mapie')}</h2>"]
+    rows = [(tr("Klasa odwzorowania"), f"<b>{escape(_graticule_class(res.cls))}</b>"),
+            (tr("Równoleżniki"), escape(_family_text(res.parallels))),
+            (tr("Południki"), escape(_family_text(res.meridians))),
+            (tr("Dokładność rysunku linii σ"), fmt(res.sigma, 1, "px"))]
+    if res.candidates:
+        rows.append((tr("Odwzorowania zgodne z kształtem"),
+                     escape(", ".join(tr(names.get(k, k)) for k in res.candidates))))
+    h.append(_kv(rows + [(escape(k), v) for k, v in _graticule_params(res.params)]))
+    for code, p in res.notes:
+        cls = "note" if code in ("small_extent",) else "warn"
+        h.append(f"<div class='{cls}'>⚠ {escape(_graticule_note(code, p))}</div>")
+    h.append(f"<div class='note'>{tr('Kształt linii badany testem χ² (poziom 0,999): prosta vs łuk okręgu, wspólny kierunek, wspólny wierzchołek, wspólny środek łuków. Parametry z promieni łuków i kątów między południkami – wymagają oznaczenia wartości linii (stopnie).')}</div>")
+    return "".join(h)
+
+
+# ---------------------------------------------------------------------------
+#  Hipotezy historycznych środków odwzorowania
+# ---------------------------------------------------------------------------
+def centres_html(rows, colors) -> str:
+    """rows – wynik projections.centre_hypotheses; w tabeli najlepsze odwzorowanie każdego środka."""
+    h = [_css(colors), f"<h2>{tr('Hipotezy środka odwzorowania (obserwatoria i punkty początkowe)')}</h2>"]
+    if not rows:
+        h.append(f"<p>{tr('Brak odwzorowań, dla których środek ustala parametry.')}</p>")
+        return "".join(h)
+    unit = "m" if rows[0]["cand"].unit == "m" else "px"
+    body = []
+    seen = set()
+    for r in rows:
+        if r["centre"] in seen:
+            continue
+        seen.add(r["centre"])
+        c = r["cand"]
+        good = r["delta"] < 2 and r["delta_free"] < 0 and r["margin"] >= 2
+        cls = "good" if good else ("warn" if r["delta"] < 10 else "muted")
+        body.append(f"<tr><td class='{cls}'>{escape(tr(r['centre']))}</td><td>{escape(tr(c.name))}</td>"
+                    f"<td class='n'>{fmt(c.sigma0_px, 2)}</td><td class='n'>{fmt(r['delta'], 1)}</td>"
+                    f"<td class='n'>{fmt(r['delta_free'], 1)}</td></tr>")
+    h.append(f"<table width='100%'><tr><th>{tr('Środek')}</th><th>{tr('Odwzorowanie')}</th><th>σ₀ [{unit}]</th>"
+             f"<th>ΔAICc</th><th>{tr('Δ wzgl. swobodnego')}</th></tr>{''.join(body)}</table>")
+    from .projections import centre_verdict
+    best, status = centre_verdict(rows)
+    if status == "supported":
+        h.append(f"<div class='good'>{escape(tr('Hipoteza „{c}” ({p}) jest zgodna z danymi, prostsza od swobodnego dopasowania i wyraźnie lepsza od innych obserwatoriów.').format(c=tr(best['centre']), p=tr(best['cand'].name)))}</div>")
+    elif status == "ambiguous":
+        h.append(f"<div class='warn'>{tr('Kilka środków pasuje równie dobrze – dane nie rozróżniają obserwatoriów (zbyt mały zasięg lub zbyt mało punktów). Ustalony środek wygrywa tu samą mniejszą liczbą parametrów; nie jest to dowód na konkretne obserwatorium.')}</div>")
+    else:
+        h.append(f"<div class='note'>{tr('Żaden historyczny środek nie wyjaśnia danych lepiej niż swobodne dopasowanie – środek mógł być inny lub odwzorowanie nie ma środka w obserwatorium.')}</div>")
+    h.append(f"<div class='note'>{tr('ΔAICc – względem najlepszego odwzorowania rankingu; Δ wzgl. swobodnego < 0 – ustalony środek wyjaśnia dane równie dobrze mniejszą liczbą parametrów. Dla każdego środka pokazano najlepiej pasujące odwzorowanie. Współrzędne obserwatoriów przybliżone (±1′).')}</div>")
+    return "".join(h)
+
+
+# ---------------------------------------------------------------------------
+#  Rekonstrukcja kompilacji
+# ---------------------------------------------------------------------------
+def _compilation_verdict(v):
+    if v == "single":
+        return tr("Mapa geometrycznie jednolita – jedna transformacja wyjaśnia wszystkie punkty w granicach szumu.")
+    if v == "weak":
+        return tr("Podział na obszary słabo uzasadniony – różnice mogą wynikać z rozkładu punktów.")
+    if v == "paper":
+        return tr("Obszary różnią się skalą i obrotem w granicach deformacji papieru i skanu (< 1,5 %, < 0,75°) – raczej lokalne zniekształcenia niż różne źródła.")
+    return tr("Obszary różnią się wyraźnie skalą lub obrotem – mapa zestawiona prawdopodobnie z różnych źródeł lub zdjęć.")
+
+
+def compilation_html(res, colors, unit="m", palette=None, with_css=True) -> str:
+    h = ([_css(colors)] if with_css else []) + [f"<h3>{tr('Rekonstrukcja kompilacji – obszary o jednolitej geometrii')}</h3>"]
+    if res is None:
+        h.append(f"<p>{tr('Za mało punktów (potrzeba co najmniej 8).')}</p>")
+        return "".join(h)
+    ds, dr = res.spread()
+    h.append(_kv([(tr("Liczba obszarów"), str(res.n_regions)),
+                  (tr("Szum (z dopasowań lokalnych)"), fmt(res.sigma, 1, unit)),
+                  (tr("RMSE jednej transformacji"), fmt(res.global_rmse, 1, unit)),
+                  (tr("Rozrzut skali / obrotu obszarów"), f"{fmt(ds * 100, 2)} % / {fmt(dr, 2)}°"),
+                  (tr("Przewaga podziału (kryterium BIC)"), fmt(res.delta_criterion, 1))]))
+    if res.regions:
+        body = []
+        for g in res.regions:
+            sw = ""
+            if palette:
+                col = palette[g.label % len(palette)]
+                sw = f"<span style='color:{col}'>■</span> "
+            body.append(f"<tr><td>{sw}{g.label + 1}</td><td class='n'>{len(g.members)}</td>"
+                        f"<td class='n'>{fmt((g.scale / res.global_scale - 1) * 100, 2)} %</td>"
+                        f"<td class='n'>{fmt(g.rotation - res.global_rotation, 2)}°</td>"
+                        f"<td class='n'>{fmt(g.rmse, 1)}</td></tr>")
+        h.append(f"<table width='100%'><tr><th>{tr('Obszar')}</th><th>{tr('Punkty')}</th><th>{tr('Skala')}</th>"
+                 f"<th>{tr('Obrót')}</th><th>RMSE [{unit}]</th></tr>{''.join(body)}</table>")
+    left = int((res.labels < 0).sum())
+    if left:
+        h.append(f"<div class='warn'>{escape(tr('Punkty niepasujące do żadnego obszaru: {n} – sprawdź je (pomyłki identyfikacji lub obiekty z innego źródła).').format(n=left))}</div>")
+    cls = "warn" if res.verdict == "sources" else "note"
+    h.append(f"<div class='{cls}'>{escape(_compilation_verdict(res.verdict))}</div>")
+    h.append(f"<div class='note'>{tr('Sąsiednie (triangulacja Delaunaya) obszary łączone kolejno wg najmniejszego przyrostu sumy kwadratów reszt Helmerta; liczba obszarów z kryterium BIC przy szumie oszacowanym z dopasowań lokalnych. Skala i obrót względem jednej transformacji dla całej mapy.')}</div>")
     return "".join(h)
 
 

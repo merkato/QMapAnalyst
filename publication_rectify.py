@@ -45,6 +45,8 @@ class Plan:
     sheets: list = field(default_factory=list)     # SheetPlan w kolejności priorytetu (pierwszy – najważniejszy)
     block: bk.BlockResult = None
     unit_m: float = 1.0
+    gcp_pos: np.ndarray = None                     # położenia punktów po transformacji arkuszy (przed korekcją)
+    gcp_err: np.ndarray = None                     # ich reszty (jednostki układu)
 
     def overlaps(self):
         """Pary (i, j) arkuszy, których linie cięcia się nakładają (powierzchnia > 0)."""
@@ -77,7 +79,7 @@ def node_quads(result):
     """Czworokąty węzłów dla arkuszy: narożnik wspólny = średnia położeń z arkuszy, które go dzielą."""
     sheets = result.sheets
     quads = [result.transform(i, s.frame).copy() for i, s in enumerate(sheets)]
-    for owners in bk.nodes_from_grid(sheets).values():
+    for owners in bk.corner_nodes(sheets).values():
         mean = np.mean([quads[i][k] for i, k in owners], axis=0)
         for i, k in owners:
             quads[i][k] = mean
@@ -110,10 +112,15 @@ def build_plan(sheets, method="tps", lam=None, stitch=STITCH_NODES, model="bilin
                priorities=None, unit_m=1.0):
     """Plan rektyfikacji wydawnictwa. stitch=nodes wymaga siatki (s.grid); seam_weight – tylko w trybie blok."""
     if stitch == STITCH_NODES:
-        if any(s.grid is None for s in sheets):
-            raise bk.BlockError("tryb węzłów wymaga położenia wszystkich arkuszy w siatce")
         result = bk.adjust(sheets, "bilinear", HARD_SEAM_WEIGHT, unit_m=unit_m, check_sheets=False)
         quads = node_quads(result)
+        for _ in range(len(sheets)):               # uśrednienie węzłów też może wywinąć ramkę słabo określonego arkusza
+            new = [i for i in bk.folded_sheets(result, quads) if i not in result.rigid]
+            if not new:
+                break
+            result = bk.adjust(sheets, "bilinear", HARD_SEAM_WEIGHT, unit_m=unit_m, check_sheets=False,
+                               rigid=result.rigid + new)
+            quads = node_quads(result)
         bases = [_bilinear_func(s.frame, q) for s, q in zip(sheets, quads)]
     else:
         result = bk.adjust(sheets, model, seam_weight, unit_m=unit_m, check_sheets=False)
@@ -127,7 +134,8 @@ def build_plan(sheets, method="tps", lam=None, stitch=STITCH_NODES, model="bilin
             owner += [i] * len(s.src)
     P, E, owner = np.vstack(P), np.vstack(E), np.array(owner)
     corr = rc.build_correction(P, E, method, lam=lam)
-    plan = Plan(stitch, "bilinear" if stitch == STITCH_NODES else model, corr, block=result, unit_m=unit_m)
+    plan = Plan(stitch, "bilinear" if stitch == STITCH_NODES else model, corr, block=result, unit_m=unit_m,
+                gcp_pos=P, gcp_err=E)
     for i in priority_order(sheets, priorities):
         s, base = sheets[i], bases[i]
         sp = SheetPlan(s, base, func=_compose(base, corr))
@@ -165,7 +173,10 @@ def warp_sheets(plan, scans, out_dir, crs_text, res, fmt="cog_webp", progress=No
         gcps = [(px, -ln, X, Y) for px, ln, X, Y in rc.gcp_grid(sp.func, sp.sheet.frame, k=24)]
         path = os.path.join(out_dir, f"{safe_name(sp.sheet.label)}.tif")
         cb = (lambda f, k=k: progress(k, n, f)) if progress else None
-        rr.warp_scan(scan, gcps, sp.ring.tolist(), path, crs_text, res, fmt, cb)
+        try:
+            rr.warp_scan(scan, gcps, sp.ring.tolist(), path, crs_text, res, fmt, cb)
+        except RuntimeError as e:
+            raise RuntimeError(f"{sp.sheet.label}: {e}") from e
         sp.output = path
         out.append(path)
     return out
