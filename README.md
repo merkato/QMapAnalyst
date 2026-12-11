@@ -125,7 +125,12 @@ Version 0.3 turns QMapAnalyst from a single-map tool into a workbench for **seri
 
 *Screenshots: sheet VI of the Austrian cadastral indication sketch of Milówka (1:2880, National Archives in Kraków); the GCPs are for demonstration only.*
 
-A detailed manual (in Polish) is available in [docs/manual_qmapanalyst.md](docs/manual_qmapanalyst.md), and a guide to interpreting every result in [docs/interpretacja_wynikow.md](docs/interpretacja_wynikow.md).
+Documentation (in Polish):
+
+* [Tutorial 1: a single sheet](docs/tutorial_arkusz.md) – control points, analysis, projection, analytical layers;
+* [Tutorial 2: working with a series](docs/tutorial_seria.md) – point library, multi-sheet publications, series projection, time series;
+* [Manual](docs/manual_qmapanalyst.md) – every tab and button;
+* [How to read the results](docs/interpretacja_wynikow.md) – every parameter, typical values and thresholds.
 
 ### Notes on projection estimation
 
